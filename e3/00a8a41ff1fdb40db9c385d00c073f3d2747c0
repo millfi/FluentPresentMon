@@ -1,0 +1,50 @@
+IntelPresentMon/AppWinUICpp/Views/LoadoutView.h
+  s_5c19c35ea1fbaf::t_586495fa4c4849 9-10,49-59,79,106-107
+  s_5c19c35ea1fbaf::t_0012d650c007cb 74
+IntelPresentMon/AppWinUICpp/Tests/ShellSmokeHost.cpp
+  s_5c19c35ea1fbaf::t_a404a117594a8f 303-307
+  s_5c19c35ea1fbaf::t_7e88840d6de1fc 5,302,308-318
+IntelPresentMon/AppWinUICpp/Views/FormControls.cpp
+  s_5c19c35ea1fbaf::t_a4b50352289309 191-192
+IntelPresentMon/AppWinUICpp/Views/LoadoutView.cpp
+  s_5c19c35ea1fbaf::t_df2f7feb11dbe5 223-231,234-244,252,271,273-291,295-296,309,318,320,322,344
+  s_5c19c35ea1fbaf::t_3f794fd15be453 185-186,192-193,981-993,996-999
+  s_5c19c35ea1fbaf::t_62d35904e5aa6b 175,180,292-294,319,321,324,338,342,349,357,365,378,381-382,407,514,519,553,561,566,571,583,588,591,594,596,599,638,691,697,700,713,717,719,723,729,735,744,756,759,860,878-881,885-887
+  s_5c19c35ea1fbaf::t_099e0a6056ff45 348,364,560,772-777,808,834,845-847,856,858-859,861,873,876,882-883,888-889
+  s_5c19c35ea1fbaf::t_0012d650c007cb 797-807,830,839-841,843-844
+  s_5c19c35ea1fbaf::t_0ea14b60e93736 413-431,442,444-448,455,460-461,463,465-469,474-475,478-480,496
+IntelPresentMon/AppWinUICpp/App.xaml
+  s_5c19c35ea1fbaf::t_c4f8c754a500c1 9-12
+  s_5c19c35ea1fbaf::t_a4b50352289309 13-17
+Tools/build-capture-app.ps1
+  s_3d0c380820e3e9::t_ac135085f269ef 68,75
+IntelPresentMon/AppWinUICpp/MainWindow.xaml.cpp
+  s_5c19c35ea1fbaf::t_44e913185e7815 269-276,283-284
+  s_5c19c35ea1fbaf::t_7e88840d6de1fc 256-258,263,278-280,287-288
+  s_5c19c35ea1fbaf::t_8c8ae276851707 254-255,266-268,277,281-282,285-286,289-293,316-319
+  s_5c19c35ea1fbaf::t_c4f8c754a500c1 320
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e300a8a41ff1fdb40db9c385d00c073f3d2747c0",
+  "prompts": {},
+  "sessions": {
+    "s_3d0c380820e3e9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a250b8-e686-73d1-afe0-9e4511b3f643",
+        "model": "gpt-6-sol"
+      },
+      "human_author": "millfi <millfi@outlook.jp>"
+    },
+    "s_5c19c35ea1fbaf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a227a7-c2b9-7c82-8c09-56f4e2c3d229",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

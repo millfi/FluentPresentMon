@@ -188,11 +188,8 @@ namespace pmon::ui::views::FormControls
 
     TextBlock Description(const std::string& text)
     {
-        auto detail = Microsoft::UI::Xaml::Markup::XamlReader::Load(LR"(
-            <TextBlock xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                       TextWrapping="Wrap" FontSize="12" />
-            )").as<TextBlock>();
+        TextBlock detail;
+        detail.Style(Application::Current().Resources().Lookup(box_value(L"FormDescriptionTextStyle")).as<Style>());
         detail.Text(H(text));
         return detail;
     }

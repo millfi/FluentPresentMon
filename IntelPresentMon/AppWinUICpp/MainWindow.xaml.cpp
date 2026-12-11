@@ -251,13 +251,45 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
     co_await navigate(L"About", Local("About"));
     co_await navigate(L"Loadout", Local("Loadout"));
     co_await waitFor(L"LoadoutSummary");
-    co_await waitFor(L"WidgetList");
+    auto list = (co_await waitFor(L"WidgetList")).as<ListView>();
+    const auto initialCount = list.Items().Size();
+    if (initialCount >= 24 && list.Items().GetAt(initialCount - 1).as<Border>().Child()) {
+        throw hresult_error(E_FAIL, L"The initial layout eagerly built offscreen editors.");
+    }
     auto addGraph = co_await waitFor(L"AddGraph");
     InvokeControl(addGraph);
     co_await resume_after(std::chrono::milliseconds(50));
     co_await pmon::ui::ResumeForeground{dispatcher};
-    if (session_->Widgets().empty()) {
+    if (session_->Widgets().size() != initialCount + 1) {
         throw hresult_error(E_FAIL, L"Add graph did not create an overlay widget.");
+    }
+    const auto graph = session_->Widgets().back();
+    const auto metric = (co_await waitFor(L"Metric_" + to_hstring(graph->Key) + L"_" + to_hstring(graph->Metrics.front().Key))).as<AutoSuggestBox>();
+    if (metric.ItemsSource()) throw hresult_error(E_FAIL, L"The metric picker eagerly created its suggestions.");
+    auto search = findInput(findInput, metric);
+    if (!search || !search.Focus(FocusState::Keyboard)) throw hresult_error(E_FAIL, L"The metric picker could not take focus.");
+    for (int i = 0; i < 100 && !metric.ItemsSource(); ++i) {
+        co_await resume_after(std::chrono::milliseconds(25));
+        co_await pmon::ui::ResumeForeground{dispatcher};
+    }
+    if (!metric.Items().Size()) throw hresult_error(E_FAIL, L"The metric picker did not populate on focus.");
+    metric.IsSuggestionListOpen(false);
+    InvokeControl(co_await waitFor(L"AddReadout"));
+    co_await resume_after(std::chrono::milliseconds(50));
+    co_await pmon::ui::ResumeForeground{dispatcher};
+    if (session_->Widgets().size() != initialCount + 2) throw hresult_error(E_FAIL, L"Add readout failed.");
+    const auto readout = session_->Widgets().back();
+    const auto host = list.Items().GetAt(initialCount + 1).as<Border>();
+    auto readoutSettings = (co_await waitFor(L"Details_" + to_hstring(readout->Key))).as<Expander>();
+    readoutSettings.IsExpanded(true);
+    auto editor = co_await waitFor(L"ReadoutFontSize_" + to_hstring(readout->Key));
+    InvokeControl(co_await waitFor(L"MoveUp_" + to_hstring(readout->Key)));
+    co_await resume_after(std::chrono::milliseconds(50));
+    co_await pmon::ui::ResumeForeground{dispatcher};
+    list.ScrollIntoView(host, ScrollIntoViewAlignment::Leading);
+    auto movedEditor = co_await waitFor(L"ReadoutFontSize_" + to_hstring(readout->Key));
+    if (session_->Widgets().at(initialCount) != readout || list.Items().GetAt(initialCount) != host || movedEditor != editor) {
+        throw hresult_error(E_FAIL, L"Reordering must move the widget and preserve its expanded editor.");
     }
     co_await resume_after(std::chrono::milliseconds(500));
     co_await pmon::ui::ResumeForeground{dispatcher};
@@ -280,6 +312,11 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
         persistedPreferences.Preferences);
     if (persistedLoadout.Widgets.empty()) {
         throw hresult_error(E_FAIL, L"Autosaved custom loadout does not contain the added graph.");
+    }
+    if (persistedLoadout.Widgets.size() != initialCount + 2 ||
+        persistedLoadout.Widgets[initialCount]->GetWidgetType() != pmon::ui::core::WidgetType::Readout ||
+        persistedLoadout.Widgets.back()->GetWidgetType() != pmon::ui::core::WidgetType::Graph) {
+        throw hresult_error(E_FAIL, L"The reordered loadout was not saved.");
     }
     if (session_->Preferences().TimeRange != 2.5) throw hresult_error(E_FAIL, L"Time scale edit did not survive navigation.");
     std::ifstream trace(std::filesystem::u8path(pmon::ui::diagnostics::LogPath()));
@@ -492,7 +529,6 @@ void MainWindow::RenderView()
             [weak]() -> IAsyncAction {
                 if (auto self = weak.get()) co_await self->ExportLoadoutAsync();
             });
-        loadoutView_->SetEditingEnabled(session_->Preferences().SelectedPreset == pmon::ui::core::Preset::Custom);
         ContentHost().Children().Append(loadoutView_->Element());
     }
     else {

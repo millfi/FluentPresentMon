@@ -62,16 +62,17 @@ try {
     if (-not (Test-Path -LiteralPath $vcpkg)) {
         throw "Set VCPKG_ROOT or pass -VcpkgRoot with the directory containing vcpkg.exe."
     }
-    $env:VCPKG_VISUAL_STUDIO_PATH = $VisualStudioPath
     $installedDir = Join-Path $repoRoot "vcpkg_installed"
     $cacheDir = Join-Path $repoRoot "build\vcpkg-cache"
     if (-not $SkipRestore) {
+        Remove-Item Env:VCPKG_VISUAL_STUDIO_PATH -ErrorAction SilentlyContinue
         Invoke-Checked $vcpkg @(
             "install", "--triplet", "x64-windows-static", "--host-triplet", "x64-windows-static",
             "--x-install-root=$installedDir", "--x-buildtrees-root=$cacheDir\buildtrees",
             "--x-packages-root=$cacheDir\packages", "--downloads-root=$cacheDir\downloads"
         )
     }
+    $env:VCPKG_VISUAL_STUDIO_PATH = $VisualStudioPath
     $uiBuildParameters = @{
         Configuration = $nativeConfiguration
         VisualStudioPath = $VisualStudioPath

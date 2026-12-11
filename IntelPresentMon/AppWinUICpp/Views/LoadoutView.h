@@ -6,6 +6,8 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Windows.Foundation.h>
 
+#include "../Core/EventLifetime.h"
+#include <unordered_map>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -37,8 +39,6 @@ namespace pmon::ui::views
         LoadoutView(std::shared_ptr<services::AppSession> session, AsyncCallback load, AsyncCallback save);
 
         winrt::Microsoft::UI::Xaml::UIElement Element() const;
-        void SetEditingEnabled(bool enabled);
-        void Refresh();
 
     private:
         using UIElement = winrt::Microsoft::UI::Xaml::UIElement;
@@ -46,7 +46,17 @@ namespace pmon::ui::views
         using Grid = winrt::Microsoft::UI::Xaml::Controls::Grid;
         using NumberBox = winrt::Microsoft::UI::Xaml::Controls::NumberBox;
 
-        UIElement BuildWidget(const std::shared_ptr<core::Widget>& widget);
+        struct WidgetCard
+        {
+            Border Host;
+            uint32_t Index;
+            winrt::Microsoft::UI::Xaml::Controls::TextBlock Title{ nullptr };
+            winrt::Microsoft::UI::Xaml::Controls::Button Up{ nullptr }, Down{ nullptr };
+        };
+        Border CreateCard(int key, uint32_t index);
+        void UpdatePosition(uint32_t index);
+        void BuildWidget(const std::shared_ptr<core::Widget>& widget);
+        void UpdateSummary();
         UIElement BuildSeries(const std::shared_ptr<core::Widget>& widget, int lineKey, int lineIndex);
         UIElement BuildDetails(const std::shared_ptr<core::Widget>& widget);
         UIElement BuildRange(const std::shared_ptr<core::Widget>& owner, const std::string& id,
@@ -61,11 +71,12 @@ namespace pmon::ui::views
 
         void AddWidget(bool graph);
         void ChangeType(const std::shared_ptr<core::Widget>& widget, bool graph);
+        void ReplaceWidget(int key, const std::shared_ptr<core::Widget>& replacement);
         void SelectMetric(const std::shared_ptr<core::Widget>& widget, int lineKey, const core::Metric& metric);
         void MoveWidget(const std::shared_ptr<core::Widget>& widget, int offset);
         void RemoveWidget(const std::shared_ptr<core::Widget>& widget);
         void RemoveSeries(const std::shared_ptr<core::Widget>& widget, int lineKey);
-        void SyncReorderedWidgets();
+        void CommitMove(const Border& host);
         void NotifyChanged();
 
         core::WidgetMetric* FindLine(const std::shared_ptr<core::Widget>& widget, int lineKey) const;
@@ -83,8 +94,6 @@ namespace pmon::ui::views
         static core::RgbaColor FromColor(winrt::Windows::UI::Color color);
 
         std::shared_ptr<services::AppSession> session_;
-        AsyncCallback load_;
-        AsyncCallback save_;
         std::unordered_set<int> expandedWidgets_;
         Grid root_{ nullptr };
         winrt::Microsoft::UI::Xaml::Controls::ListView list_{ nullptr };
@@ -94,7 +103,7 @@ namespace pmon::ui::views
         winrt::Microsoft::UI::Xaml::Controls::AppBarButton addReadout_{ nullptr };
         winrt::Microsoft::UI::Xaml::Controls::AppBarButton loadButton_{ nullptr };
         winrt::Microsoft::UI::Xaml::Controls::AppBarButton saveButton_{ nullptr };
-        bool editingEnabled_ = true;
-        bool dragging_ = false;
+        std::unordered_map<int, WidgetCard> cards_;
+        core::EventLifetime events_;
     };
 }

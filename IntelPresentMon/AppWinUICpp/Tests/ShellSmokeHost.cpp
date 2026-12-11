@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 #include "../Interop/CerealBinary.h"
 #include "../Interop/KernelProtocol.h"
+#include "../Core/ConfigurationStore.h"
 
 #include <Windows.h>
 
@@ -298,6 +299,23 @@ namespace pmon::ui::tests
             throw std::runtime_error("Native UI executable is missing.");
         }
         std::filesystem::create_directories(dataDirectory);
+        core::ConfigurationStore store(dataDirectory, uiExecutable.parent_path().parent_path() / "Presets");
+        if (!std::filesystem::exists(store.PreferencesPath())) {
+            auto preferences = store.LoadPreferences({});
+            preferences.Preferences.SelectedPreset = core::Preset::Custom;
+            store.SavePreferences(preferences);
+        }
+        if (!std::filesystem::exists(store.CustomPath())) {
+            core::LoadoutFile loadout;
+            for (int i = 0; i < 24; ++i) {
+                auto graph = std::make_shared<core::Graph>();
+                auto& metric = graph->Metrics.emplace_back().Metric;
+                metric.MetricId = 8;
+                metric.StatId = 1;
+                loadout.Widgets.push_back(std::move(graph));
+            }
+            store.SaveCustom(loadout);
+        }
         MockKernel kernel;
         const auto command = Quote(uiExecutable.wstring()) + L" --native-shell-smoke-test --smoke-report " + Quote(report.wstring())
             + L" --smoke-run-id " + Quote(runId) + L" --p2c-act-name " + Quote(std::wstring(kernel.Name().begin(), kernel.Name().end()))

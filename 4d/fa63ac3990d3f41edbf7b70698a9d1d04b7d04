@@ -1,0 +1,44 @@
+Tools/generate/readme/CSVOutro.md
+  s_e90dacb7d26c32::t_daecf9e3cd5f2c 11-12
+  s_e90dacb7d26c32::t_c8530b9ad3cc3d 7-10,13-16
+IntelPresentMon/AppWinUICpp/README.md
+  s_e90dacb7d26c32::t_56216b92334a0d 3,87
+BUILDING.md
+  s_e90dacb7d26c32::t_56216b92334a0d 46,96,98,101,104,107-109
+Tools/generate/readme/metrics.awk
+  s_e90dacb7d26c32::t_c8530b9ad3cc3d 15,30-31,38-45
+README.ja.md
+  s_e90dacb7d26c32::t_56216b92334a0d 19,21,24,27,30,60,65,91
+BUILDING.ja.md
+  s_e90dacb7d26c32::t_56216b92334a0d 46,95,97,100,103,106-108
+README-ConsoleApplication.md
+  s_e90dacb7d26c32::t_c8530b9ad3cc3d 7,85
+  s_e90dacb7d26c32::t_4f69652035a7ef 1,77,79-84,86,96-97,101,108,113,122-123,130-133,137-139
+  s_e90dacb7d26c32::t_daecf9e3cd5f2c 134-135
+Tools/generate/readme/CSVIntro.md
+  s_e90dacb7d26c32::t_c8530b9ad3cc3d 17,19-26
+IntelPresentMon/AppWinUICpp/README.ja.md
+  s_e90dacb7d26c32::t_56216b92334a0d 3,42
+Tools/generate/readme/ConsoleIntro.md
+  s_e90dacb7d26c32::t_c8530b9ad3cc3d 6-7
+README-CaptureApplication.md
+  s_e90dacb7d26c32::t_daecf9e3cd5f2c 32,44,111
+  s_e90dacb7d26c32::t_ceaeb751d03207 33,43,45-46,49-51,53,55,62-63,70,112,123-126,134-150,152
+  s_e90dacb7d26c32::t_56216b92334a0d 16,21,27,151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4dfa63ac3990d3f41edbf7b70698a9d1d04b7d04",
+  "prompts": {},
+  "sessions": {
+    "s_e90dacb7d26c32": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2692e-e787-7fb1-843d-8ef8c0c2a9c1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

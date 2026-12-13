@@ -4,10 +4,16 @@ Some metrics are enabled or disabled depending on the command line options:
 | Command line option  | Enabled metrics | Disabled metrics |
 | -------------------- | --------------- | ---------------- |
 | `--track_frame_type` | *FrameType*     | |
-| `--track_gpu_video`  | *VideoBusy*     | |
-| `--no_track_gpu`     |                 | *GPULatency<br>GPUBusy<br>GPUWait<br>VideoBusy*  |
-| `--no_track_input`   |                 | *ClickToPhotonLatency* |
-| `--no_track_display`<br>(requires `--no_track_gpu` and `--no_track_input` as well) | | *AllowsTearing<br>PresentMode<br>DisplayLatency<br>DisplayedTime* |
+| `--track_gpu_video` | *MsVideoBusy* (requires GPU tracking) | |
+| `--track_hybrid_present` | *HybridPresent* | |
+| `--track_app_timing` | *MsInstrumentedLatency* | |
+| `--track_pc_latency` | *MsPCLatency* (requires display tracking) | |
+| `--write_display_time` | *DisplayTimeAbs* (milliseconds since trace start, or NA) | |
+| `--write_frame_id` | *FrameId*, plus *AppFrameId* with `--track_app_timing` and *PCLFrameId* with `--track_pc_latency` | |
+| `--write_display_metadata` | *VidPnSourceId<br>LayerIndex<br>PresentId* | |
+| `--no_track_gpu` | | *MsGPULatency<br>MsGPUTime<br>MsGPUBusy<br>MsGPUWait<br>MsVideoBusy* |
+| `--no_track_input` | | *MsAllInputToPhotonLatency<br>MsClickToPhotonLatency* |
+| `--no_track_display` (requires `--no_track_gpu`) | | *AllowsTearing<br>PresentMode<br>MsBetweenDisplayChange<br>MsUntilDisplayed<br>MsPCLatency<br>MsAnimationError<br>AnimationTime<br>MsFlipDelay* |
 | `--v1_metrics`       |                 | Most of the above metrics.  See a [1.x README.md](https://github.com/GameTechDev/PresentMon/blob/v1.9.2/README.md#csv-columns) for details on Presentmon 1.x metrics. |
 | `--v2_metrics`       |                 | Most of the above metrics.  See a [2.x README.md](https://github.com/GameTechDev/PresentMon/blob/v2.3.0/README-ConsoleApplication.md#csv-columns) for details on Presentmon 2.x metrics. |
 

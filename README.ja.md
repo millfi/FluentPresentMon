@@ -16,23 +16,19 @@
 - オーバーレイのGPU優先度を切り替える設定を追加
 - 画面の日本語表示を修正し、表示言語の設定を追加
 
-## 起動
+## インストールと起動
 
-ビルド方法は [BUILDING.ja.md](BUILDING.ja.md) を参照してください。普段使いには、署名なしのReleaseビルドが手軽です。
-
-```powershell
-.\Tools\build-capture-app.ps1 -Configuration Release -UnsignedRelease
-```
-
-インストールせずに使う場合は、次のように起動します。`PresentMon.exe` をオプションなしで開くと、起動せずに終了します。
+Windows 11 x64 用の署名済み MSIX、`Dependencies`、`Install.ps1` を同じフォルダーに置きます。[MSIX のインストール手順](IntelPresentMon/PMInstaller/README.ja.md)に従い、そのフォルダーで管理者権限の Windows PowerShell 5.1 を開いて実行してください。ソースからパッケージを作る場合は [BUILDING.ja.md](BUILDING.ja.md) を参照してください。
 
 ```powershell
-Push-Location build\Release
-.\PresentMon.exe --svc-as-child --files-working --middleware-dll-path .\PresentMonAPI2.dll
-Pop-Location
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
 ```
 
-同じオプションを付けたショートカットを作れば、ダブルクリックでも起動できます。その場合は、作業フォルダーを `build\Release` にしてください。
+インストール後はスタートメニューの「Fluent PresentMon」または通常の PowerShell から起動します。
+
+```powershell
+fluent-presentmon.exe
+```
 
 計測には、Windowsの「Performance Log Users」グループへの参加が必要です。追加の手順は [README.md](README.md#user-access-denied) にあります。
 
@@ -61,12 +57,12 @@ Pop-Location
 
 ## CSVに記録する(CLI)
 
-コンソール版を使うと、オーバーレイなしで記録できます。オーバーレイの表示中に使うこともできます。コンソール版は `PresentMon\ConsoleApplication.sln` からビルドします。実行ファイル名のバージョン部分は、ビルドによって変わります。
+コンソール版を使うと、オーバーレイなしで記録できます。オーバーレイの表示中に使うこともできます。コンソール版も MSIX に含まれています。
 
 次の例では、ゲームとLossless Scalingを同時に60秒間記録します。
 
 ```powershell
-.\build\Release\PresentMon-2.6.0-x64.exe --process_name Game.exe --process_name LosslessScaling.exe --output_file log.csv --timed 60 --terminate_after_timed --stop_existing_session
+fluent-presentmon-console.exe --process_name Game.exe --process_name LosslessScaling.exe --output_file log.csv --timed 60 --terminate_after_timed --stop_existing_session
 ```
 
 実行中に表示される値は、終了すると消えます。記録は `--output_file` に指定したファイルに残ります。
@@ -92,7 +88,7 @@ GPU優先度を変えるのは、オーバーレイを描画する `PresentMon.e
 途中で強制終了した計測のセッションが残っている可能性があります。コンソール版を途中で閉じた場合は、次のコマンドで残ったセッションを止めてください。
 
 ```powershell
-.\build\Release\PresentMon-2.6.0-x64.exe --terminate_existing_session
+fluent-presentmon-console.exe --terminate_existing_session
 ```
 
 記録を途中でやめるときは、ウィンドウを閉じずに `Ctrl+C` で終了すると残りません。

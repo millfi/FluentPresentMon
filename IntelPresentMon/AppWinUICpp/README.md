@@ -1,10 +1,6 @@
 # PresentMon native WinUI interface
 
-The capture application starts this C++/WinRT WinUI 3 control panel from
-`build\Debug\ui\PresentMonUI.exe`. Launch `build\Debug\PresentMon.exe` for a
-connected capture session, or start the UI executable alone to inspect layout.
-See [`BUILDING.md`](../../BUILDING.md) for the complete build, service, and
-installer workflow.
+After [installing the MSIX](../PMInstaller/README.md), run `fluent-presentmon.exe` to open the C++/WinRT WinUI 3 control panel.
 
 `PresentMonUI.vcxproj` targets x64 and uses C++/WinRT, Windows App SDK 2.0.1,
 Windows C++/WinRT 2.0.240405.15, and Windows SDK BuildTools 10.0.26100.4948.
@@ -88,12 +84,7 @@ before replacement. Built-in presets remain read-only, and opening the loadout
 editor selects the custom preset. ETL recording remains disabled. Theme choice
 applies to the current UI session.
 
-Development runs with `--files-working` use the working directory for settings
-and captures. The UI displays the capture directory selected by the native
-kernel. Launching the UI directly provides disconnected layout inspection;
-capture and editing controls require a connected kernel and available service.
-A normal kernel launch uses the installed service, while `--svc-as-child`
-launches a staged child service for development or isolated smoke testing.
+The capture application uses the installed `FluentPresentMonService`. The UI displays the capture directory selected by the kernel.
 
 The title bar uses a Grid, icon, caption, and `Window.SetTitleBar`. The native
 backdrop smoke test covers theme changes, minimize and restore, backdrop

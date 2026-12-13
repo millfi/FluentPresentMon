@@ -43,7 +43,7 @@ Visual Studio のみで十分です。その他のビルドおよびソース依
 
 ## PresentMon のビルド
 
-MSI をビルドせずに完全なローカルキャプチャアプリケーションを作成するには、以下を実行してください:
+パッケージ作成前にキャプチャ機能をビルドしてテストするには、以下を実行してください。
 
 ```powershell
 > .\Tools\build-capture-app.ps1 -Configuration Debug -RunNativeTests
@@ -61,14 +61,6 @@ MSI をビルドせずに完全なローカルキャプチャアプリケーシ�
 PresentBench と、生成された control-pipe、shared-memory、ETW、UI-mutex、log、および UI-data 名を持つステージング済みの `--svc-as-child` カーネルを起動します。Basic
 プリセットをプッシュし、installed-service の状態やユーザー設定を変更することなく、
 5 秒間、カーネル所有の可視オーバーレイを必要とします。
-
-証明書のセットアップや署名を行わない最適化済みのローカル Release ビルドを行うには、明示的に指定してください：
-
-```powershell
-> .\Tools\build-capture-app.ps1 -Configuration Release -UnsignedRelease
-```
-
-`-UnsignedRelease` は `-Configuration Release` と併用した場合にのみ有効です。これは `/p:UnsignedRelease=true` をネイティブ MSBuild に渡し、カーネルの署名ステップをスキップして、マニフェストを `uiAccess=false` に設定します。Release の最適化と `NDEBUG` は引き続き有効です。デフォルトの Release ワークフローでは署名と `uiAccess=true` が維持されるため、このスイッチを省略してもその動作が保持されます。このスイッチは、証明書の作成や信頼、MSI のインストール、または Windows のセキュリティ設定の変更を行うものではありません。Release アプリケーションまたはソリューションのビルドで MSBuild を直接呼び出す際に適用する場合は、`/p:UnsignedRelease=true` を渡してください。
 
 `winapp` CLI を使用して署名済み Release MSIX をビルドするには、以下を実行してください：
 
@@ -100,58 +92,21 @@ UI のみを反復的にビルドするには：
 
 `build-ui-cpp.ps1` に `-RunTests` を渡すと、ネイティブコアおよびプロトコルチェック、バックドロップ・スモーク、およびシェル・スモークが実行されます。`KernelProcess.vcxproj` を直接ビルドする場合、`/p:SkipNativeGuiBuild=true` を指定すると WinUI ビルドの依存関係がスキップされます。これは、UI 出力が既にステージングされている場合や、ヘッドレスコマンドをテストする場合にのみ使用してください。`Release-EDSS` は Release 版 WinUI ペイロードを使用します。
 
-## PresentMon の実行
+## MSIX のインストールと実行
 
-### Intel PresentMon
-
-`PresentMon.exe` は、ネイティブキャプチャカーネルと WinUI 3 コントロールパネルである `ui\PresentMonUI.exe` を起動します。これら 2 つのプロセスは既存の名前付きパイプアクションプロトコルを使用し、カーネルが引き続きキャプチャ、オーバーレイレンダリング、およびグローバルホットキーを管理します。
-
-デバッグビルドの場合、最も簡単な IDE ワークフローは、`Client/KernelProcess` をスタートアッププロジェクトに設定し、サービスを子プロセスとして実行した状態で `PresentMon.exe` を起動することです：
-
-```bat
-> --svc-as-child --files-working --log-level verbose --middleware-dll-path .\PresentMonAPI2.dll --log-middleware-copy
-```
-
-PowerShell からは、以下のコマンドで開発用ペイロード全体を実行します：
+署名済み MSIX の場合は、`build\Release\MSIX\latest-package.txt` に記載されたパッケージのあるフォルダーで、管理者権限の Windows PowerShell 5.1 から実行します。
 
 ```powershell
-> Push-Location build\Debug
-> .\PresentMon.exe --svc-as-child --files-working --middleware-dll-path .\PresentMonAPI2.dll
-> Pop-Location
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
 ```
 
-キャプチャを行わずに UI レイアウトを確認する場合は、`build\Debug\ui\PresentMonUI.exe` を直接実行してください。キャプチャおよびオーバーレイコントロールを使用するには、`PresentMon.exe` 経由で起動する必要があります。通常の起動ではインストール済みのサービスが使用されますが、`--svc-as-child` を使用した開発用起動では、ステージングされた子サービスが使用され、親サービスで終了します。通常の起動でフレームをキャプチャできない場合は、再試行する前にインストール済みの PresentMon サービスを確認してください。無関係なサービスやテストプロセスを終了させないでください。
-
-`uiAccess=true` が設定されたデフォルトの署名済みリリースビルドの場合、リリース出力ペイロード全体を「Program Files」や「System32」などのセキュアディレクトリに移動するか、ローカル開発用にセキュアディレクトリのチェックを無効にしてください。通常、これらのビルドを IDE から実行することはできません。オプトイン形式の未署名リリースビルドでは `uiAccess=false` が使用され、前述の開発用コマンドを用いて `build\Release` から起動できます。このビルドでは UIAccess 権限は要求されません。署名済みリリースの検証には、インストーラーを使用する方が簡単な場合が多いです：
+MSIX のインストール時に `FluentPresentMonService` が登録され、アンインストール時に登録が解除されます。手動での登録や削除は不要です。[更新とアンインストールの手順](IntelPresentMon/PMInstaller/README.ja.md)も参照してください。通常の PowerShell でサービスの状態確認、GUI の起動、CLI のヘルプ表示ができます。
 
 ```powershell
-> .\Tools\build-installer.ps1 -CertPath build\devcert.pfx
+Get-Service FluentPresentMonService
+fluent-presentmon.exe
+fluent-presentmon-console.exe --help
 ```
-
-### PresentMon サービス
-
-サービスを開始するには、コマンドウィンドウを管理者として開き、以下のコマンドを実行してください（ビルド実行ファイルへの完全な binPath を指定してください）：
-
-```bat
-> sc.exe create PresentMonService binPath="C:\...\PresentMonRepoDir\build\Release\PresentMonService.exe"
-> sc.exe start PresentMonService
-```
-
-完了したら、以下のコマンドでサービスを停止し、削除してください：
-
-```bat
-> sc.exe stop PresentMonService
-> sc.exe delete PresentMonService
-```
-
-### PresentMon スタンドアロン コンソール
-
-スタンドアロン コンソール アプリケーションは `PresentMon-dev-x64.exe` です：
-
-```bat
-> build\Release\PresentMon-dev-x64.exe
-```
-
 
 ## トラブルシューティング
 

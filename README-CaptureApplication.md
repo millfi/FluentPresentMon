@@ -13,27 +13,23 @@ flowchart LR
 
 ## Usage
 
-To run the *PresentMon Capture Application*, run `PresentMon.exe`. It starts the WinUI control panel from `ui\PresentMonUI.exe`; keep the complete self-contained `ui` directory beside the native executable. See [BUILDING.md](BUILDING.md) for build and development launch instructions.
+After [installing the MSIX](IntelPresentMon/PMInstaller/README.md), run `fluent-presentmon.exe` to start the capture kernel and WinUI control panel.
 
 Errors are logged by default. To include informational messages:
 
 ```text
---log-level info
-```
-
-Logs are written to `%LocalAppData%\Intel\PresentMon\logs`. Preferences, loadouts, and captures use the user's Documents\PresentMon folder. To store development files under the working directory:
-
-```text
---files-working
+fluent-presentmon.exe --log-level info
 ```
 
 To allow tearing presents for the overlay:
 
 ```text
---allow-tearing
+fluent-presentmon.exe --allow-tearing
 ```
 
 ## Metric and CSV Column Definitions
+
+The CSV Column entry gives the default per-frame field name. A blank cell means the metric is omitted. Times are in milliseconds except for `CPUStartTime` and `TimeInSeconds`, which each start at zero and count seconds from their first sample. The optional `--enable-timestamp-column` flag prepends `CPUStartQPC` in performance counter ticks.
 
 | Metric | CSV Column | Description | Compatible Query Types |
 | - | - | - |:-:|
@@ -44,34 +40,34 @@ To allow tearing presents for the overlay:
 |GPU Name||Device name of the GPU|DS|
 |CPU Vendor||Vendor name of the CPU|DS|
 |CPU Name||Device name of the CPU|DS|
-|CPU Start Time|CPUStartTime|Time elapsed since the start of ETW event tracing|F|
-|Frame Time|FrameTime|The total amount of time in between frames on the CPU|DF|
-|CPU Busy|CPUBusy|How long the CPU was generating the frame in milliseconds|DF|
-|CPU Wait|CPUWait|How long the CPU spent waiting before it could start generating the frame in milliseconds|DF|
+|CPU Start Time|CPUStartTime|CPU start time relative to the first frame, in seconds|F|
+|Frame Time||The total amount of time in between frames on the CPU|DF|
+|CPU Busy|MsCPUBusy|How long the CPU was generating the frame in milliseconds|DF|
+|CPU Wait|MsCPUWait|How long the CPU spent waiting before it could start generating the frame in milliseconds|DF|
 |Displayed FPS||Rate of frame change measurable at display|D|
 |Presented FPS||Rate of application calls to a Present() function|D|
-|GPU Time|GPUTime|Total amount of time between when GPU started frame and when it finished in milliseconds. The GPU may not have been fully busy during this time|DF|
-|GPU Busy|GPUBusy|How long the GPU spent working on this frame|DF|
-|GPU Wait|GPUWait|How long the GPU spent waiting while working on this frame|DF|
+|GPU Time|MsGPUTime|Total amount of time between when GPU started frame and when it finished in milliseconds. The GPU may not have been fully busy during this time|DF|
+|GPU Busy|MsGPUBusy|How long the GPU spent working on this frame|DF|
+|GPU Wait|MsGPUWait|How long the GPU spent waiting while working on this frame|DF|
 |Dropped Frames||Indicates if the frame was not displayed|DF|
-|Displayed Time|DisplayedTime|How long this frame was displayed on screen|DF|
+|Displayed Time||How long this frame was displayed on screen|DF|
 |Animation Error|MsAnimationError|The difference between the previous frame's CPU delta and display delta|DF|
-|Animation Time|AnimationTime|The difference between the previous frame's CPU delta and display delta|F|
+|Animation Time|AnimationTime|Animation start time in milliseconds|F|
 |Sync Interval|SyncInterval|The application's requested interval between presents measured in vertical sync/vblank events|DF|
 |Present Flags|PresentFlags|Flags used to configure the present operation|DF|
 |Present Mode|PresentMode|Method used to present the frame|DF|
 |Present Runtime|PresentRuntime|The graphics runtime used for the present operation (DXGI, D3D9, etc.)|DF|
 |Allows Tearing|AllowsTearing|Indicates if the frame allows tearing|DF|
 |Frame Type|FrameType|Whether the frame was rendered by the application or interpolated by a driver/SDK.|DF|
-|GPU Latency|GPULatency|How long it took until GPU work for this frame started|DF|
-|Display Latency|DisplayLatency|Time between frame submission and scan out to display|DF|
+|GPU Latency|MsGPULatency|How long it took until GPU work for this frame started|DF|
+|Display Latency||Time between frame submission and scan out to display|DF|
 |Click To Photon Latency|MsClickToPhotonLatency|Time between mouse click input and display|DF|
 |GPU Sustained Power Limit||Sustained power limit of the GPU|DS|
 |GPU Power|GPUPower|Power consumed by the graphics adapter|DF|
 |GPU Voltage|GPUVoltage|Voltage consumed by the graphics adapter|DF|
 |GPU Frequency|GPUFrequency|Clock speed of the GPU cores|DF|
 |GPU Temperature|GPUTemperature|Temperature of the GPU|DF|
-|GPU Fan Speed|GPUFanSpeed|Rate at which a GPU cooler fan is rotating|DF|
+|GPU Fan Speed|GPUFanSpeed[0] through GPUFanSpeed[3]|Rate at which a GPU cooler fan is rotating|DF|
 |GPU Utilization|GPUUtilization|Amount of GPU processing capacity being used|DF|
 |3D/Compute Utilization|3D/ComputeUtilization|Amount of 3D/Compute processing capacity being used|DF|
 |Media Utilization|MediaUtilization|Amount of media processing capacity being used|DF|
@@ -112,8 +108,8 @@ To allow tearing presents for the overlay:
 |GPU Power Percent||GPU power draw as a ratio of default maximum power|DF|
 |GPU Fan Speed Percent||GPU fan speed as a ratio of the max speed for that fan|DF|
 |GPU Card Power||,Total power consumption of the graphics adapter board|DF|
-|Present Start Time|TimeInSeconds|The time the Present() call was made, in seconds|F|
-|Present Start QPC|Present Start QPC|The time the Present() call was made as a QueryPerformanceCounter() value|F|
+|Present Start Time|TimeInSeconds|Present time relative to the first Present call, in seconds|F|
+|Present Start QPC||The time the Present() call was made as a QueryPerformanceCounter() value|F|
 |Between Presents|MsBetweenPresents|The time between this Present() call and the previous one, in milliseconds|F|
 |In Present API|MsInPresentAPI|The time spent inside the Present() call, in milliseconds.|F|
 |Between Display Change|MsBetweenDisplayChange|How long the previous frame was displayed before this Present() was displayed, in milliseconds|DF|
@@ -124,6 +120,10 @@ To allow tearing presents for the overlay:
 |Displayed Frame Time||The time between when the previous frame was displayed and this frame was, in milliseconds|D|
 |Presented Frame Time||The time between this Present call and the previous one, in milliseconds|D|
 |Between App Start|MsBetweenAppStart|How long it took from the start of this frame until the CPU started working on the next frame, in milliseconds.|F|
+|Flip Delay|MsFlipDelay|Delay added to presentation, in milliseconds|F|
+|PSO Compile Count|PSOCompileCount|Number of pipeline state object compilations started for this frame|DF|
+|PSO Compile Time|MsPSOCompileTime|Sum of compilation durations in milliseconds, including overlapping work|DF|
+|PSO Compile Busy Percent|PSOCompileBusyPercent|Percentage of the frame interval with at least one active compilation|DF|
 
 *Query Type Codes: **D** = Dynamic Query, **F** = Frame Event Query, **S** = Static Query
 
@@ -131,9 +131,25 @@ To allow tearing presents for the overlay:
 
 ### CSV file names
 
-The PresentMon capture application creates two CSV files per capture. The first records the raw frame data of the capture and is named using the following pattern: "pmcap-[executablename]-YYMMDD-HHMMSS.csv".
-The second CSV file generated is a stats summary file for the capture. It includes the duration of the capture, the total number of frames captured, plus the average, minimum, maximum, 99th, 95th and
-90th FPS percentiles. The stats file is named using the following pattern: "pmcap-[executablename]-YYMMDD-HHMMSS-stats.csv". Files are stored in the Captures subfolder of Documents\PresentMon, or the working directory when `--files-working` is set. The control panel displays the active capture directory.
+The control panel shows the capture directory. Each capture writes per-frame data to `pmcap-[executablename]-YYMMDD-HHMMSS.csv`. With **Summary statistics** enabled (the default), the application also writes `pmcap-[executablename]-YYMMDD-HHMMSS-stats.csv`.
+
+### Summary statistics
+
+FPS values are calculated from `MsBetweenPresents`. The writer converts the interval to seconds before taking its reciprocal.
+
+| Column | Calculation |
+| --- | --- |
+| `Duration` | Seconds between the first and last CPU start timestamps |
+| `Total Frames` | Number of frame samples |
+| `Average FPS` | Reciprocal of the mean interval |
+| `Minimum FPS` | Reciprocal of the longest interval |
+| `1st Percentile FPS` | Reciprocal of the 99th percentile interval |
+| `5th Percentile FPS` | Reciprocal of the 95th percentile interval |
+| `Maximum FPS` | Reciprocal of the shortest interval |
+| `AnimationErrorPerSecond` | Sum of absolute animation errors in seconds divided by duration in seconds |
+| `AnimationErrorPerFrame` | Mean absolute animation error in milliseconds over valid samples |
+
+If there are no frames, no valid animation errors, or zero duration, the current writer emits only eight values for the nine headers. Treat the animation error statistics as unavailable in that case.
 
 ## Implementation
 

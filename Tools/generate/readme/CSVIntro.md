@@ -14,8 +14,13 @@ appended to the file name.
 
 ### CSV columns
 
-Each row of the CSV represents a frame that an application rendered and presented to the system for
-display, and each column contains a particular metric value associated with that frame.  All time values
-are in milliseconds.
+Each row describes one frame. Durations and latencies are in milliseconds. In the current format, the following options select the Present call and CPU start timestamps.
 
-Default metrics include:
+| Option | Present call | CPU start | Units |
+| --- | --- | --- | --- |
+| Default | `TimeInMs` | `CPUStartTimeInMs` | Milliseconds since trace start |
+| `--qpc_time` | `TimeInQPC` | `CPUStartQPC` | Performance counter ticks |
+| `--qpc_time_ms` | `TimeInSeconds` | `CPUStartQPCTimeInMs` | Present time is in **milliseconds** since trace start despite the header. CPU start is the performance counter converted to milliseconds. |
+| `--date_time` | `TimeInDateTime` | `CPUStartDateTime` | Local date and time with nine fractional digits |
+
+Other columns in the current format include the following. Some require the options listed below.

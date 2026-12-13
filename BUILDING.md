@@ -43,7 +43,7 @@ you only need Visual Studio.  Ignore the other build and source dependency instr
 
 ## Building PresentMon
 
-For a complete local capture application without building the MSI, run:
+To build and test the capture components before packaging, run:
 
 ```powershell
 > .\Tools\build-capture-app.ps1 -Configuration Debug -RunNativeTests
@@ -62,14 +62,6 @@ PresentBench and a staged `--svc-as-child` kernel with generated control-pipe,
 shared-memory, ETW, UI-mutex, log, and UI-data names. It pushes the Basic
 preset and requires a visible kernel-owned overlay for five seconds without
 touching installed-service state or user preferences.
-
-For an optimized local Release build without certificate setup or signing, explicitly opt in:
-
-```powershell
-> .\Tools\build-capture-app.ps1 -Configuration Release -UnsignedRelease
-```
-
-`-UnsignedRelease` is accepted only with `-Configuration Release`. It forwards `/p:UnsignedRelease=true` to native MSBuild, skips the kernel's signing step, and sets its manifest to `uiAccess=false`. Release optimization and `NDEBUG` remain enabled. The default Release workflow retains signing and `uiAccess=true`; omitting the switch preserves that behavior. This switch does not create or trust certificates, install the MSI, or change Windows security settings. To opt in when directly invoking MSBuild for a Release application or solution build, pass `/p:UnsignedRelease=true`.
 
 To build and sign the Release MSIX using `winapp` CLI:
 
@@ -101,58 +93,21 @@ To iterate on the UI alone:
 
 Pass `-RunTests` to `build-ui-cpp.ps1` to run native core and protocol checks, backdrop smoke, and shell smoke checks. When directly building `KernelProcess.vcxproj`, `/p:SkipNativeGuiBuild=true` skips its WinUI build dependency. Use this only when the UI output is already staged or when testing headless commands. `Release-EDSS` uses the Release WinUI payload.
 
-## Running PresentMon
+## Install and run the MSIX
 
-### Intel PresentMon
-
-`PresentMon.exe` starts the native capture kernel and the WinUI 3 control panel, `ui\PresentMonUI.exe`. The two processes use the existing named-pipe action protocol; the kernel continues to own capture, overlay rendering, and global hotkeys.
-
-For Debug builds, the easiest IDE workflow is to set `Client/KernelProcess` as the startup project and launch `PresentMon.exe` with the service running as a child process:
-
-```bat
-> --svc-as-child --files-working --log-level verbose --middleware-dll-path .\PresentMonAPI2.dll --log-middleware-copy
-```
-
-From PowerShell, run the complete development payload with:
+For a signed MSIX, open Windows PowerShell 5.1 as administrator in the folder containing the package listed in `build\Release\MSIX\latest-package.txt` and run the installer.
 
 ```powershell
-> Push-Location build\Debug
-> .\PresentMon.exe --svc-as-child --files-working --middleware-dll-path .\PresentMonAPI2.dll
-> Pop-Location
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
 ```
 
-For UI layout checks without capture, run `build\Debug\ui\PresentMonUI.exe` directly. Capture and overlay controls require launching through `PresentMon.exe`. A normal launch uses the installed service; a `--svc-as-child` development launch uses the staged child service and ends with its parent. If a normal launch cannot capture frames, check the installed PresentMon service before retrying; do not terminate unrelated service or test processes.
-
-For default signed Release builds with `uiAccess=true`, either move the full Release output payload to a secure directory such as "Program Files" or "System32", or disable the secure directory check for local development. You cannot run these builds from the IDE typically. An opt-in unsigned Release build uses `uiAccess=false` and can be launched from `build\Release` with the development command shown above; it does not request UIAccess privileges. The installer is often the easier path for signed Release validation:
+Windows registers `FluentPresentMonService` when installing the MSIX and removes it when uninstalling the package. See [update and removal instructions](IntelPresentMon/PMInstaller/README.md). From a regular PowerShell prompt, check service status, launch the GUI or display CLI help.
 
 ```powershell
-> .\Tools\build-installer.ps1 -CertPath build\devcert.pfx
+Get-Service FluentPresentMonService
+fluent-presentmon.exe
+fluent-presentmon-console.exe --help
 ```
-
-### PresentMon Service
-
-To start the service, open a command window as Administrator, then run the following commands (using the full binPath to your build executable):
-
-```bat
-> sc.exe create PresentMonService binPath="C:\...\PresentMonRepoDir\build\Release\PresentMonService.exe"
-> sc.exe start PresentMonService
-```
-
-When you are finished, stop and remove the service with:
-
-```bat
-> sc.exe stop PresentMonService
-> sc.exe delete PresentMonService
-```
-
-### PresentMon Standalone Console
-
-The standalone console application is `PresentMon-dev-x64.exe`:
-
-```bat
-> build\Release\PresentMon-dev-x64.exe
-```
-
 
 ## Troubleshooting
 

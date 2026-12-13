@@ -17,10 +17,13 @@ Installing the manifest is not required for the provider to create and send even
 However, installing the manifest will describe the events to the system and to other ETW tools such
 as gpuview or Windows Performance Analyzer.
 
-The provider can be installed by the Intel PresentMon installer.
+**Change from Intel PresentMon.** The Fluent PresentMon MSIX skips manifest registration. If you want other ETW tools to decode these events, build `Provider\Provider.vcxproj` first. From an elevated command prompt in the repository root, pass the directory containing `Intel-PresentMon.dll` (x64) or `Intel-PresentMon32.dll` (x86) to the script.
 
-To install the provider without installing Intel PresentMon, run `install_provider.cmd` as
-Administrator.
+```bat
+Provider\install_provider.cmd "C:\path\to\provider-output"
+```
+
+Without an argument, the script looks for the DLL beside itself. Keep `Intel-PresentMon.man` next to the script.
 
 To uninstall the manifest, run `uninstall_provider.cmd` as Administrator.
 

@@ -1,6 +1,6 @@
 # Fluent PresentMon MSIX 配布
 
-Fluent PresentMon は、Windows 11（ビルド 22000 以降）向けの x64 MSIX パッケージとしてのみ配布されます。ビルドおよび署名は [Windows App Development CLI (`winapp`)](https://github.com/microsoft/WinAppCli) を使用して行います。
+**Intel PresentMon からの変更点**　従来の WiX インストーラーから MSIX に移行しました。Fluent PresentMon は、Windows 11（ビルド 22000 以降）向けの x64 MSIX パッケージとしてのみ配布されます。ビルドおよび署名は [Windows App Development CLI (`winapp`)](https://github.com/microsoft/WinAppCli) を使用して行います。
 
 ## 前提条件
 
@@ -74,7 +74,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
 
 - パッケージ化された LocalSystem サービス（`FluentPresentMonService`）を登録するため、管理者権限が必要です。
 - `Install.ps1` は、既にインストール済みの互換フレームワークを再利用し、不足しているフレームワークを `Dependencies\x64` から展開します。更新時はパッケージ化サービスを停止し、MSIX をインストールした後に `FluentPresentMonService` を起動します。
-- パッケージ ID（`Fluent.PresentMon`）、サービス（`FluentPresentMonService`）、パイプ、ETW セッション、共有メモリ、レジストリキー、設定（`Documents\FluentPresentMon`）、およびログ（`%LOCALAPPDATA%\FluentPresentMon`）は、上流の Intel PresentMon から分離されています。
+- パッケージ ID（`Fluent.PresentMon`）、サービス（`FluentPresentMonService`）、パイプ、サービスの ETW セッション、共有メモリ、レジストリキー、設定（`Documents\FluentPresentMon`）、およびログ（`%LOCALAPPDATA%\FluentPresentMon`）は、上流の Intel PresentMon から分離されています。
+- サービスのセッション名は `PMService` から `FluentPMService` に変更しました。コンソール版は Intel 版と同じ `PresentMon` が既定値です。同時に計測する場合は `--session_name` で別々の名前を指定してください。同名のセッションを停止すると、もう一方の計測が中断されることがあります。
+- [SDK](../../README-Service.md#getting-started) はパッケージ内の `SDK` ディレクトリに必ず含まれます。
 - AppData およびレジストリの書き込み仮想化は無効化されているため、ユーザー設定やキャプチャデータはアンインストール後も保持されます。
 - アプリを削除するには、Windows の「設定」を使用するか、`Get-AppxPackage Fluent.PresentMon | Remove-AppxPackage` を実行してください。
 

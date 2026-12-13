@@ -78,21 +78,7 @@ static const char* FinalStateToDroppedString(PresentResult res)
     }
 }
 
-/* This text is reproduced in the readme, modify both if there are changes:
-
-By default, PresentMon creates a CSV file named `PresentMon-TIME.csv`, where
-`TIME` is the creation time in ISO 8601 format.  To specify your own output
-location, use the `-output_file PATH` command line argument.
-
-If `-multi_csv` is used, then one CSV is created for each process captured with
-`-PROCESSNAME` appended to the file name.
-
-If `-hotkey` is used, then one CSV is created each time recording is started
-with `-INDEX` appended to the file name.
-
-If `-include_mixed_reality` is used, a second CSV file will be generated with
-`_WMR` appended to the filename containing the WMR data.
-*/
+// Keep filename rules in sync with Tools/generate/readme/CSVIntro.md.
 static void GenerateFilename(wchar_t* path, std::wstring const& processName, uint32_t processId)
 {
     auto const& args = GetCommandLineArgs();
@@ -122,7 +108,7 @@ static void GenerateFilename(wchar_t* path, std::wstring const& processName, uin
         wcscpy_s(ext, L".csv");
     }
 
-    // Append -PROCESSNAME if applicable.
+    // Append the process name when known, then the PID.
     if (args.mMultiCsv) {
         if (processName != L"<unknown>") {
             ADD_TO_PATH(L"-%s", processName.c_str());

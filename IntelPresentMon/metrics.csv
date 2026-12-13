@@ -18,7 +18,7 @@ PM_METRIC_CPU_BUSY,,Ms CPU Busy,How long the CPU spent working on this frame bef
 PM_METRIC_CPU_WAIT,,Ms CPU Wait,How long the CPU spent waiting before starting the next frame.
 ,,,
 PM_METRIC_GPU_LATENCY,,Ms GPU Latency,How long it took from the start of this frame until the GPU started working on it.
-PM_METRIC_GPU_TIME,,Ms GPU Time,The total amount of time that GPU was working on this frame.
+PM_METRIC_GPU_TIME,,Ms GPU Time,Elapsed GPU time for this frame including both busy and wait time.
 PM_METRIC_GPU_BUSY,,Ms GPU Busy,"How long the GPU was actively working on this frame (i.e., the time during which at least one GPU engine is executing work from the target process)."
 PM_METRIC_GPU_WAIT,,Ms GPU Wait,How long the GPU was idle while working on this frame.
 PM_METRIC_VIDEO_BUSY,,Video Busy,How long the GPU video encode/decode engines were actively working on this frame.
@@ -66,8 +66,8 @@ PM_METRIC_GPU_MEM_SIZE,1,GPU Memory Size,Size of the GPU memory.
 PM_METRIC_GPU_MEM_USED,1,GPU Memory Size Used,Amount of used GPU memory.
 PM_METRIC_GPU_MEM_UTILIZATION,1,GPU Memory Utilization,Percent of GPU memory used.
 PM_METRIC_GPU_MEM_MAX_BANDWIDTH,1,GPU Memory Max Bandwidth,Maximum total GPU memory bandwidth.
-PM_METRIC_GPU_MEM_WRITE_BANDWIDTH,1,GPU Memory Write Bandwidth,Maximum GPU memory bandwidth for writing.
-PM_METRIC_GPU_MEM_READ_BANDWIDTH,1,GPU Memory Read Bandwidth,Maximum GPU memory bandwidth for reading.
+PM_METRIC_GPU_MEM_WRITE_BANDWIDTH,1,GPU Memory Write Bandwidth,Measured rate of writes to GPU memory.
+PM_METRIC_GPU_MEM_READ_BANDWIDTH,1,GPU Memory Read Bandwidth,Measured rate of reads from GPU memory.
 ,,,
 PM_METRIC_GPU_MEM_POWER_LIMITED,1,GPU Memory Power Limited,Memory frequency is being limited because the memory modules are exceeding the maximum power limits.
 PM_METRIC_GPU_MEM_TEMPERATURE_LIMITED,1,GPU Memory Temperature Limited,Memory frequency is being limited because the memory modules are exceeding the maximum temperature limits.

@@ -11,6 +11,28 @@ flowchart LR
     Kernel --> CSV[Frame and summary CSV files]
 ```
 
+## Changes from Intel PresentMon
+
+This fork replaces the CEF interface with WinUI 3 and ships the application in an x64 MSIX. The control panel adds language selection and an overlay GPU priority setting. The kernel can track an external output process alongside the target game.
+
+### External frame generation
+
+Select the game and enable the external frame generation FPS setting. The overlay looks for a visible, uncloaked window from another process above the game that covers its entire rectangle. A topmost window excluded from screen capture takes priority. This is a heuristic. A scaler with generation disabled or an unrelated covering window can also qualify.
+
+The kernel prefers a DXGI swap chain. If it has seen none after three seconds of tracking, it can use another swap chain. It retains a positive value for about one second across brief gaps and displays `-` when no value is available. Search for `FG` in the custom overlay editor.
+
+| Overlay metric | What it measures in the covering process |
+| --- | --- |
+| FG FPS-Presents | Present calls per second |
+| FG FPS-Display | Display changes per second |
+| FG FrameTime-Presents | Milliseconds between Present calls |
+| FG FrameTime-Display | Milliseconds between display changes |
+| FG Ms Until Displayed | Milliseconds from Present to display |
+
+The first two are the default FG readouts. These overlay metrics combine original and generated output. They cannot isolate generated frames or extend the game's input latency measurement across processes. They are absent from the default per-frame CSV.
+
+This fork also skips zero intervals for missing display changes when accumulating dynamic display statistics. Counting those samples as zero milliseconds could inflate displayed FPS.
+
 ## Usage
 
 After [installing the MSIX](IntelPresentMon/PMInstaller/README.md), run `fluent-presentmon.exe` to start the capture kernel and WinUI control panel.
@@ -29,22 +51,27 @@ fluent-presentmon.exe --allow-tearing
 
 ## Metric and CSV Column Definitions
 
+The table covers API metrics. The overlay editor filters out frame-only metrics, GPU Latency, Session Start QPC and Swap Chain Address. Device support also affects availability.
+
 The CSV Column entry gives the default per-frame field name. A blank cell means the metric is omitted. Times are in milliseconds except for `CPUStartTime` and `TimeInSeconds`, which each start at zero and count seconds from their first sample. The optional `--enable-timestamp-column` flag prepends `CPUStartQPC` in performance counter ticks.
 
 | Metric | CSV Column | Description | Compatible Query Types |
 | - | - | - |:-:|
-|Application|Application|Name of the executable of the process being targeted|DS|
-||ProcessID|ID of the process being targeted||
-|Swap Chain Address|SwapChainAddress|Address of the swap chain used to present, useful as a unique identifier|F|
-|GPU Vendor||Vendor name of the GPU|DS|
-|GPU Name||Device name of the GPU|DS|
-|CPU Vendor||Vendor name of the CPU|DS|
-|CPU Name||Device name of the CPU|DS|
+|Application|Application|Name of the executable of the process being targeted|DFS|
+|Process ID|ProcessID|ID of the process being targeted|DFS|
+|Swap Chain Address|SwapChainAddress|Address of the swap chain used to present, useful as a unique identifier|DF|
+|GPU Vendor||Vendor name of the GPU|DFS|
+|GPU Name||Device name of the GPU|DFS|
+|CPU Vendor||Vendor name of the CPU|DFS|
+|CPU Name||Device name of the CPU|DFS|
 |CPU Start Time|CPUStartTime|CPU start time relative to the first frame, in seconds|F|
+|CPU Start QPC||CPU start in performance counter ticks. Use `--enable-timestamp-column` for the optional `CPUStartQPC` column.|F|
+|Session Start QPC||Performance counter timestamp of the first ETW event in the session|DFS|
 |Frame Time||The total amount of time in between frames on the CPU|DF|
 |CPU Busy|MsCPUBusy|How long the CPU was generating the frame in milliseconds|DF|
 |CPU Wait|MsCPUWait|How long the CPU spent waiting before it could start generating the frame in milliseconds|DF|
 |Displayed FPS||Rate of frame change measurable at display|D|
+|Application FPS||Application frame rate derived from CPU frame time|D|
 |Presented FPS||Rate of application calls to a Present() function|D|
 |GPU Time|MsGPUTime|Total amount of time between when GPU started frame and when it finished in milliseconds. The GPU may not have been fully busy during this time|DF|
 |GPU Busy|MsGPUBusy|How long the GPU spent working on this frame|DF|
@@ -60,9 +87,9 @@ The CSV Column entry gives the default per-frame field name. A blank cell means 
 |Allows Tearing|AllowsTearing|Indicates if the frame allows tearing|DF|
 |Frame Type|FrameType|Whether the frame was rendered by the application or interpolated by a driver/SDK.|DF|
 |GPU Latency|MsGPULatency|How long it took until GPU work for this frame started|DF|
-|Display Latency||Time between frame submission and scan out to display|DF|
+|Display Latency||Time from the start of CPU work on this frame to its display. Until Displayed starts at the Present call.|DF|
 |Click To Photon Latency|MsClickToPhotonLatency|Time between mouse click input and display|DF|
-|GPU Sustained Power Limit||Sustained power limit of the GPU|DS|
+|GPU Sustained Power Limit||Sustained power limit of the GPU|DFS|
 |GPU Power|GPUPower|Power consumed by the graphics adapter|DF|
 |GPU Voltage|GPUVoltage|Voltage consumed by the graphics adapter|DF|
 |GPU Frequency|GPUFrequency|Clock speed of the GPU cores|DF|
@@ -81,22 +108,23 @@ The CSV Column entry gives the default per-frame field name. A blank cell means 
 |GPU Memory Frequency|GPUMemoryFrequency|Clock speed of the GPU memory|DF|
 |GPU Memory Effective Frequency|GPUMemoryEffectiveFrequency|Effective data transfer rate GPU memory can sustain|DF|
 |GPU Memory Temperature|GPUMemoryTemperature|Temperature of the GPU memory|DF|
-|GPU Memory Size|GPUMemorySize|Size of the GPU memory|DS|
+|GPU Memory Size|GPUMemorySize|Size of the GPU memory|DFS|
 |GPU Memory Size Used|GPUMemorySizeUsed|Amount of used GPU memory|DF|
 |GPU Memory Utilization||Percent of GPU memory used|D|
-|GPU Memory Max Bandwidth|GPUMemoryMaxBandwidth|Maximum total GPU memory bandwidth|DS|
-|GPU Memory Write Bandwidth|GPUMemoryWriteBandwidth|Maximum GPU memory bandwidth for writing|DF|
-|GPU Memory Read Bandwidth|GPUMemoryReadBandwidth|Maximum GPU memory bandwidth for reading|DF|
+|GPU Memory Max Bandwidth|GPUMemoryMaxBandwidth|Maximum total GPU memory bandwidth|DFS|
+|GPU Memory Write Bandwidth|GPUMemoryWriteBandwidth|Measured rate of writes to GPU memory|DF|
+|GPU Memory Read Bandwidth|GPUMemoryReadBandwidth|Measured rate of reads from GPU memory|DF|
 |GPU Memory Power Limited|GPUMemoryPowerLimited|Memory frequency is being limited because the memory modules are exceeding the maximum power limits|DF|
 |GPU Memory Temperature Limited|GPUMemoryTemperatureLimited|Memory frequency is being limited because the memory modules are exceeding the maximum temperature limits|DF|
 |GPU Memory Current Limited|GPUMemoryCurrentLimited|Memory frequency is being limited because the memory modules are exceeding the maximum current limits|DF|
 |GPU Memory Voltage Limited|GPUMemoryVoltageLimited|Memory frequency is being limited because the memory modules are exceeding the maximum voltage limits|DF|
 |GPU Memory Utilization Limited|GPUMemoryUtilizationLimited|Memory frequency is being limited due to low memory traffic|DF|
 |CPU Utilization|CPUUtilization|Amount of CPU processing capacity being used|DF|
-|CPU Power Limit||Power limit of the CPU|DS|
+|CPU Power Limit||Power limit of the CPU|DFS|
 |CPU Power|CPUPower|Power consumed by the CPU|DF|
 |CPU Temperature|CPUTemperature|Temperature of the CPU|DF|
 |CPU Frequency|CPUFrequency|Clock speed of the CPU|DF|
+|CPU Core Temperature||Temperature of each physical CPU core where supported|DF|
 |CPU Core Utility||Amount of CPU processing utility being used per core|D|
 |All Input To Photon Latency|MsAllInputToPhotonLatency|Time between any input and display|DF|
 |Instrumented Latency|InstrumentedLatency|How long it took from the instrumented start of this frame until the frame was displayed on the screen|DF|
@@ -107,7 +135,7 @@ The CSV Column entry gives the default per-frame field name. A blank cell means 
 |GPU Temperature Percent||GPU temperature as a ratio of the thermal margin|DF|
 |GPU Power Percent||GPU power draw as a ratio of default maximum power|DF|
 |GPU Fan Speed Percent||GPU fan speed as a ratio of the max speed for that fan|DF|
-|GPU Card Power||,Total power consumption of the graphics adapter board|DF|
+|GPU Card Power||Total power consumption of the graphics adapter board|DF|
 |Present Start Time|TimeInSeconds|Present time relative to the first Present call, in seconds|F|
 |Present Start QPC||The time the Present() call was made as a QueryPerformanceCounter() value|F|
 |Between Presents|MsBetweenPresents|The time between this Present() call and the previous one, in milliseconds|F|
@@ -125,7 +153,7 @@ The CSV Column entry gives the default per-frame field name. A blank cell means 
 |PSO Compile Time|MsPSOCompileTime|Sum of compilation durations in milliseconds, including overlapping work|DF|
 |PSO Compile Busy Percent|PSOCompileBusyPercent|Percentage of the frame interval with at least one active compilation|DF|
 
-*Query Type Codes: **D** = Dynamic Query, **F** = Frame Event Query, **S** = Static Query
+**Query types** are **D** (dynamic), **F** (frame event) and **S** (static). Static values can also be requested in dynamic and frame queries with `PM_STAT_NONE`. Query support does not imply that a metric is available on every device.
 
 ## Comma-separated value (CSV) file output
 
@@ -159,7 +187,7 @@ If there are no frames, no valid animation errors, or zero duration, the current
 
 Windows has a concept of Z-bands. These add a hierarchical layer to the idea of Z-order, such that all windows in a higher Z-band will always appear on top of windows in any lower Z-bands. By default, user application windows are created in the lowest Z-band (ZBID_DESKTOP), and certain OS elements such as the Start Menu or Xbox Game Bar exist on higher Z-bands.
 
-There exists an undocumented WinAPI function called `CreateWindowInBand` that allows an application to create a window in a Z-band above the default one. When this function is called, the OS will perform a check to make sure the application has the required privileges. We give the app these privileges by setting `uiAccess=true` in the app manifest.
+There exists an undocumented WinAPI function called `CreateWindowInBand` that allows an application to create a window in a Z-band above the default one. When this function is called, the OS will perform a check to make sure the application has the required privileges. The kernel attempts this path in fullscreen mode. Debug builds disable it. The signed MSIX sets `uiAccess=true` on `PresentMon.exe`. The unsigned validation package sets it to false and omits the capability, so it cannot provide the same privileges.
 
 #### Motivation
 

@@ -1,16 +1,20 @@
-# FluentPresentMon(外部フレーム生成対応版)
+# Fluent PresentMon（外部フレーム生成対応版）
 
 ゲームのFPSやフレーム間隔を計測し、オーバーレイ表示やCSV記録ができるWindows用ツールです。
 
-[Intel PresentMon](https://github.com/GameTechDev/PresentMon) をWinUI 3の画面に置き換えた [millfi/FluentPresentMon](https://github.com/millfi/FluentPresentMon) をもとにしています。このフォークの目的は、**Lossless Scalingなどの外部フレーム生成を使ったときに、生成後のFPSも計測できるようにすること**です。
+[Fluent PresentMon](https://github.com/millfi/FluentPresentMon) は [Intel PresentMon](https://github.com/GameTechDev/PresentMon) をもとに開発しています。**Lossless Scaling などを使ったときに、フレーム生成後の出力 FPS も計測できます。**
 
 外部フレーム生成ツールは、生成したフレームをゲームではなく自分のウィンドウに出力します。そのためゲームだけを計測しても、生成前のFPSしか分かりません。このフォークは、ゲームを覆っているウィンドウのプロセスも同時に計測します。
 
-## フォーク元からの主な変更
+## Intel PresentMon からの主な変更
 
+[分岐時点の Intel 版](https://github.com/GameTechDev/PresentMon/tree/f57eb474371c635ff2be620c04ca47400ca1b81a) と比較しています。
+
+- 操作画面を CEF から WinUI 3 に変更し、自動選択では候補ごとに GPU Busy の時間を合計
+- Intel 版の WiX インストーラーから Windows 11 x64 向け MSIX に移行し、GUI、コンソール、サービス、SDK を同梱
 - フレーム生成後のFPS、フレーム間隔、表示までの時間を計測
 - Lossless ScalingのDXGI/WGCキャプチャ中に、値が欠けたり0になったりする問題を修正
-- 表示されなかったフレームを含めて計算し、Display FPSが高めに出ていた問題を修正
+- 表示されなかったフレームの表示間隔を 0 ms として平均に含めないようにし、Display FPSが高めに出ていた問題を修正
 - NVIDIA GPUで表示時刻が約430秒ずれ、Display FPSが崩れる問題を修正
 - キャプチャ方式に合わせて、オーバーレイの重なり順を調整
 - オーバーレイのGPU優先度を切り替える設定を追加
@@ -18,7 +22,7 @@
 
 ## インストールと起動
 
-Windows 11 x64 用の署名済み MSIX、`Dependencies`、`Install.ps1` を同じフォルダーに置きます。[MSIX のインストール手順](IntelPresentMon/PMInstaller/README.ja.md)に従い、そのフォルダーで管理者権限の Windows PowerShell 5.1 を開いて実行してください。ソースからパッケージを作る場合は [BUILDING.ja.md](BUILDING.ja.md) を参照してください。
+[このフォークの配布ページ](https://github.com/millfi/FluentPresentMon/releases)から入手した、または自分でビルドした Windows 11 x64 用の署名済み MSIX、`Dependencies`、`Install.ps1` を同じフォルダーに置きます。[MSIX のインストール手順](IntelPresentMon/PMInstaller/README.ja.md)に従い、そのフォルダーで管理者権限の Windows PowerShell 5.1 を開いて実行してください。ソースからパッケージを作る場合は [BUILDING.ja.md](BUILDING.ja.md) を参照してください。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
@@ -30,11 +34,13 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
 fluent-presentmon.exe
 ```
 
-計測には、Windowsの「Performance Log Users」グループへの参加が必要です。追加の手順は [README.md](README.md#user-access-denied) にあります。
+MSIX 版の GUI では LocalSystem で動くサービスが計測します。コンソール版でリアルタイム計測する場合は、管理者権限で実行するか、Windows の「Performance Log Users」グループに参加してください。追加の手順は [README.md](README.md#user-access-denied) にあります。
 
 ## フレーム生成後の値を見る
 
-ゲームを対象アプリケーションに選び、フレーム生成を開始すると、オーバーレイに生成後のFPSが表示されます。フレーム生成を使っていないときは `-` になります。不要な場合は、設定の「オーバーレイ」で「フレーム生成後のFPS」をオフにしてください。
+ゲームを対象アプリケーションに選び、Lossless Scaling などでゲーム全体を覆うと、オーバーレイにそのプロセスの出力 FPS が表示されます。フレーム生成のオン・オフは直接検出できません。スケーリングだけを使う場合や、別のアプリがゲームを覆う場合にも値が出ることがあります。
+
+出力の選択では DXGI を優先します。計測開始から 3 秒を過ぎても DXGI が一度も見つからなければ、ほかのスワップチェーンも候補になります。有効な値がなければ `-` を表示します。同じプロセスの計測が一時的に途切れた場合は、直前の値を約 1 秒間保持します。不要な場合は、設定の「オーバーレイ」で「フレーム生成後のFPS」をオフにしてください。
 
 カスタムオーバーレイでは、「構成」のメトリック欄に `FG` と入力すると、次の指標を選べます。
 
@@ -62,14 +68,16 @@ fluent-presentmon.exe
 次の例では、ゲームとLossless Scalingを同時に60秒間記録します。
 
 ```powershell
-fluent-presentmon-console.exe --process_name Game.exe --process_name LosslessScaling.exe --output_file log.csv --timed 60 --terminate_after_timed --stop_existing_session
+fluent-presentmon-console.exe --process_name Game.exe --process_name LosslessScaling.exe --output_file log.csv --timed 60 --terminate_after_timed --session_name FluentGameCapture
 ```
 
 実行中に表示される値は、終了すると消えます。記録は `--output_file` に指定したファイルに残ります。
 
-Lossless Scalingのキャプチャ方式は、`LosslessScaling.exe` の行の `PresentRuntime` 列で見分けられます。`DXGI` だけならDXGIキャプチャ、`Other` も含まれていればWGCキャプチャです。
+Lossless Scaling の計測では、`PresentRuntime` 列に `DXGI` と `Other` が混在するときは WGC キャプチャの可能性があります。`Other` は DXGI と D3D9 以外をまとめた値なので、この列だけでは方式を確定できません。
 
-すべてのオプションと列の説明は [README-ConsoleApplication.md](README-ConsoleApplication.md) にあります。
+`--no_track_gpu --no_track_display --track_pc_latency` を同時に指定すると、ヘッダーにない値がデータ行に 1 列追加されます。PC レイテンシを記録するときはディスプレイ追跡を有効にしてください。
+
+主なオプションと CSV 列の説明は [README-ConsoleApplication.md](README-ConsoleApplication.md) にあります。
 
 ## 設定
 
@@ -83,13 +91,15 @@ GPU優先度を変えるのは、オーバーレイを描画する `PresentMon.e
 
 ## 困ったとき
 
-### すべての値が0になる
+### コンソール版でセッションを開始できない
 
-途中で強制終了した計測のセッションが残っている可能性があります。コンソール版を途中で閉じた場合は、次のコマンドで残ったセッションを止めてください。
+コンソール版が同名のセッションを開始できない場合は、以前の計測が残っている可能性があります。上の例で開始した計測が終了していることを確認してから、次のコマンドを実行してください。
 
 ```powershell
-fluent-presentmon-console.exe --terminate_existing_session
+fluent-presentmon-console.exe --session_name FluentGameCapture --terminate_existing_session
 ```
+
+このフォークではサービスのセッション名を `FluentPMService` に変更しました。コンソール版の既定値は Intel 版と同じ `PresentMon` です。`--stop_existing_session` と `--terminate_existing_session` は同名の別の計測も停止するため、計測ごとに固有の名前を指定してください。
 
 記録を途中でやめるときは、ウィンドウを閉じずに `Ctrl+C` で終了すると残りません。
 

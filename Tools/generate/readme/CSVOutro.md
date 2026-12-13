@@ -1,5 +1,7 @@
 
-Some metrics are enabled or disabled depending on the command line options:
+In the current CSV format, the following options control which columns appear.
+
+**Avoid combining `--no_track_gpu --no_track_display --track_pc_latency`.** The writer omits the `MsPCLatency` header but still writes its value or `NA`. Every field after it shifts by one column. Keep display tracking enabled when collecting PC latency.
 
 | Command line option  | Enabled metrics | Disabled metrics |
 | -------------------- | --------------- | ---------------- |
@@ -17,7 +19,13 @@ Some metrics are enabled or disabled depending on the command line options:
 | `--v1_metrics`       |                 | Most of the above metrics.  See a [1.x README.md](https://github.com/GameTechDev/PresentMon/blob/v1.9.2/README.md#csv-columns) for details on Presentmon 1.x metrics. |
 | `--v2_metrics`       |                 | Most of the above metrics.  See a [2.x README.md](https://github.com/GameTechDev/PresentMon/blob/v2.3.0/README-ConsoleApplication.md#csv-columns) for details on Presentmon 2.x metrics. |
 
-The following values are used in the PresentMode column:
+### Diagnostic options
+
+The parser also accepts options omitted from `--help`. The table above describes `--write_display_time` and `--write_frame_id`. The other internal switches are `--disable_offline_backpressure` for offline playback, `--track_etw_status` for ETW status tracking, and `--debug_verbose_trace` in builds with `PRESENTMON_ENABLE_DEBUG_TRACE`. These switches do not guarantee extra columns in the current CSV format.
+
+### Present modes
+
+Unknown or unmapped modes appear as `Other`. The named modes are listed below.
 
 | PresentMode                           | Description |
 | ------------------------------------- | ----------- |

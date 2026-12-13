@@ -1,14 +1,18 @@
-[![](https://img.shields.io/github/license/GameTechDev/PresentMon)]()
-[![](https://img.shields.io/github/v/release/GameTechDev/PresentMon)](https://github.com/GameTechDev/PresentMon/releases/latest)
-[![](https://img.shields.io/github/commits-since/GameTechDev/PresentMon/latest/main)]()
-[![](https://img.shields.io/github/issues/GameTechDev/PresentMon)]()
-[![](https://img.shields.io/github/last-commit/GameTechDev/PresentMon)]()
+# Fluent PresentMon
 
-# PresentMon
+[日本語の説明](README.ja.md) · [Build](BUILDING.md) · [Install](IntelPresentMon/PMInstaller/README.md) · [Report an issue](https://github.com/millfi/FluentPresentMon/issues)
 
-**日本語の説明: [README.ja.md](README.ja.md)**
+## Changes from Intel PresentMon
 
-This fork of [FluentPresentMon](https://github.com/millfi/FluentPresentMon) also measures frame rates after external frame generation, such as Lossless Scaling. See [README.ja.md](README.ja.md) (Japanese) for what is different and how to use it.
+This fork uses [Intel PresentMon at the common ancestor](https://github.com/GameTechDev/PresentMon/tree/f57eb474371c635ff2be620c04ca47400ca1b81a) as the comparison point for the changes described here.
+
+- The capture application replaces Intel's CEF control panel with native WinUI 3. Automatic targeting ranks visible candidates by accumulated GPU Busy time. The settings include language and overlay GPU priority.
+- The overlay can track a second process covering the game to estimate output rates after external frame generation. See [how the overlay selects the output](README-CaptureApplication.md#external-frame-generation).
+- A Windows 11 x64 MSIX replaces the WiX installer and includes the GUI, console, service and SDK. The service uses its own ETW session. The standalone console keeps Intel's default session name.
+
+The capture fixes in this fork preserve display timing during DXGI and Windows Graphics Capture sessions, correct an NVIDIA timestamp offset and skip missing display intervals in dynamic FPS statistics.
+
+## Components
 
 PresentMon is a set of tools to capture and analyze the high-level performance characteristics of graphics applications on Windows.  PresentMon traces key performance metrics such as the CPU, GPU, and Display frame durations and latencies; and works across different graphics API such as DirectX, OpenGL, and Vulkan, different hardware configurations, and for both desktop and UWP applications.
 
@@ -20,7 +24,7 @@ This repository contains several components:
 
 - The IntelPresentMon/ directory contains the **PresentMon Service**: A service that combines the ETW frame event analysis of the PresentMon Analysis library with hardware telemetry such as GPU power, temperature, and utilization collected from various vendor APIs such as NVAPI.  Applications can interact with this service to access data via the **PresentMon API**.  See [README-Service.md](README-Service.md) for more information.
 
-- The IntelPresentMon/ directory also contains the **PresentMon Capture Application**: a user-friendly GUI application that interfaces with the PresentMon Service.  This application can display an overlay containing realtime graphs and readouts of any metrics exposed by the PresentMon Service, as well as capture per-frame CSV data.  See [README-CaptureApplication.md](README-CaptureApplication.md) for more information.
+- The IntelPresentMon/ directory also contains the **PresentMon Capture Application**: a user-friendly GUI application that interfaces with the PresentMon Service.  This application can display an overlay containing realtime graphs and readouts of metrics offered by the overlay editor, as well as capture per-frame CSV data.  See [README-CaptureApplication.md](README-CaptureApplication.md) for more information.
 
 There are also several other programs that build on this functionality and/or help visualize the resulting data.  For example, see:
 
@@ -30,11 +34,7 @@ There are also several other programs that build on this functionality and/or he
 - [Microsoft PIX on Windows System Monitor](https://devblogs.microsoft.com/pix/system-monitor/)
 - [NVIDIA FrameView](https://www.nvidia.com/en-us/geforce/technologies/frameview/)
 
-Binaries for the main releases of PresentMon are provided on [intel.com](https://game.intel.com/story/intel-presentmon/) or [github.com](https://github.com/GameTechDev/PresentMon/releases/latest) ([list of all releases](https://github.com/GameTechDev/PresentMon/releases)).
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for information on how to request features, report issues, or contribute code changes.
-
-See [BUILDING.md](BUILDING.md) for information on how to build PresentMon components from source.
+Use the [Fluent PresentMon releases](https://github.com/millfi/FluentPresentMon/releases) or [build from source](BUILDING.md). [Intel's releases](https://github.com/GameTechDev/PresentMon/releases) distribute the upstream application.
 
 ## License
 
@@ -48,12 +48,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## Troubleshooting
 
-See [GitHub Issues](https://github.com/GameTechDev/PresentMon/issues) for a current list of reported issues.
+See [Fluent PresentMon issues](https://github.com/millfi/FluentPresentMon/issues) for reported problems with this fork.
 
 ### User access denied
 
-PresentMon needs to be run by a user who is a member of the "Performance Log Users" user group. If
-neither of these are true, you will get an error "failed to start trace session (access denied)".
+The standalone console starts its own live ETW session. Run it elevated or use an account in "Performance Log Users". The packaged GUI uses the LocalSystem service for collection. Installing the package requires elevation.
 
 To add a user to the "Performance Log Users" user group:
 
@@ -63,31 +62,19 @@ To add a user to the "Performance Log Users" user group:
 4. In the "Enter the object names to select" text box, type the name of the user account or group account that you want to add, and then click "OK".
 5. Sign out and log back in for the changes to take effect.
 
-If PresentMon is not run with administrator privilege, it will not have complete process information
+If the console is not run with administrator privilege, it will not have complete process information
 for processes running on different user accounts or for processes that are short-lived.  Such
 processes will be listed in the console and CSV as "\<unknown>", and they cannot be targeted by name
 (`--process_name`).
 
 ### Analyzing OpenGL and Vulkan applications
 
-Applications that report *Runtime* of "Other" (e.g., as is typical with OpenGL or Vulkan
-applications) have less instrumentation in the frame presentation process.  As a result,
-*CPUFramePacingStall* will always report 0 and *CPUFrameTime* may be slightly less accurate.  This
-inaccuracy also impacts latency calculations based off of *CPUFrameTime* (e.g., *GPUBeginLatency*,
-*GPUEndLatency*, and *DisplayLatency* but not *InputLatency*).
+The console reports `PresentRuntime` as `Other` for runtimes outside DXGI and D3D9. This is common for OpenGL and Vulkan. Limited instrumentation can reduce the accuracy of CPU start estimates and latency metrics that use them, including `MsGPULatency`.
 
 ### Tracking GPU work with Hardware-Accelerated GPU Scheduling enabled
 
-GPU execution metrics are less accurate when running on a system that uses Hardware-Accelerated GPU
-Scheduling (HWS).  When HWS is enabled, *msUntilRenderStart*, *msUntilRenderComplete*,
-*msGPUActive*, and *msGPUVideoActive* measurements may be later/larger than they should be.  For
-example, in a GPU-bound scenario the frame's *msGPUActive* may be reported ~0.5ms larger than the
-true GPU work duration, though the specific amount of the inaccuracy will be workload- and
-GPU-dependent.
+Hardware-accelerated GPU scheduling can affect the timing of GPU events. Interpret GPU busy time and render completion latency with care when comparing captures across scheduling modes. The corresponding current console columns are `MsGPUBusy` and `MsRenderPresentLatency`.
 
-An improved solution is WIP.
+### Stopping a live console capture
 
-### Shutting down PresentMon on Windows 7
-
-Some users have observed system stability issues when forcibly shutting down PresentMon on Windows 7.  If you are having similar issues, they can be avoided by using Ctrl+C in the PresentMon window to shut it down.
-
+Use Ctrl+C to stop recording and close the trace session. See [console session names](README-ConsoleApplication.md#trace-sessions) if a session remains after a forced exit.

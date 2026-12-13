@@ -1,6 +1,6 @@
 # Fluent PresentMon MSIX Distribution
 
-Fluent PresentMon is distributed exclusively as an x64 MSIX package for Windows 11 (build 22000 or newer), built and signed with the [Windows App Development CLI (`winapp`)](https://github.com/microsoft/WinAppCli).
+**Change from Intel PresentMon.** Fluent PresentMon replaces the WiX installer with an x64 MSIX package for Windows 11 (build 22000 or newer), built and signed with the [Windows App Development CLI (`winapp`)](https://github.com/microsoft/WinAppCli).
 
 ## Prerequisites
 
@@ -74,7 +74,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
 
 - Administrator privileges are required for the packaged LocalSystem service (`FluentPresentMonService`).
 - `Install.ps1` reuses already-installed compatible frameworks, deploys missing frameworks from `Dependencies\x64`, stops the packaged service during updates, installs the MSIX, and starts `FluentPresentMonService`.
-- Package identity (`Fluent.PresentMon`), service (`FluentPresentMonService`), pipes, ETW session, shared memory, registry keys, settings (`Documents\FluentPresentMon`), and logs (`%LOCALAPPDATA%\FluentPresentMon`) are isolated from upstream Intel PresentMon.
+- Package identity (`Fluent.PresentMon`), service (`FluentPresentMonService`), pipes, service ETW session, shared memory, registry keys, settings (`Documents\FluentPresentMon`), and logs (`%LOCALAPPDATA%\FluentPresentMon`) are isolated from upstream Intel PresentMon.
+- The service session changed from `PMService` to `FluentPMService`. The console still defaults to `PresentMon`, shared with Intel's console. Use `--session_name` to isolate concurrent captures. Stopping a session by name can interrupt either console.
+- The [SDK](../../README-Service.md#getting-started) is always included under `SDK` in the package directory.
 - AppData and registry write virtualization are disabled so user settings and captures survive uninstall.
 - Remove the app via Windows Settings or `Get-AppxPackage Fluent.PresentMon | Remove-AppxPackage`.
 

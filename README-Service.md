@@ -10,11 +10,16 @@
 
 ## Getting Started
 
-All installations of PresentMon Service from version 2.3.1 onwards will deploy PresentMonAPI2.dll together with the service during installation. Client applications should include the C header PresentMonAPI.h and dynamically load PresentMonAPI2.dll at runtime. If a client ships their own copy of PresentMonAPI2.dll, binary compatibility with the service will not be guaranteed.
+**Change from Intel PresentMon.** The Fluent PresentMon MSIX always includes the SDK in its `SDK` subdirectory. To locate it for the installed version, run the following in PowerShell.
 
-We also provide a loader library to reduce the developer burden of manually loading the .dll and resolving endpoints. Applications using the loader can link to the PresentMonAPI2Loader.lib import library during build and deploy PresentMonAPI2Loader.dll with their application.
+```powershell
+$sdk = Join-Path (Get-AppxPackage -Name Fluent.PresentMon).InstallLocation "SDK"
+Get-ChildItem -LiteralPath $sdk
+```
 
-PresentMonAPI.h, PresentMonAPI2Loader.lib, and PresentMonAPI2Loader.dll are optionally installed together with the service, and can be found by default in Program Files\Intel\PresentMon\SDK.
+Include `PresentMonAPI.h`, link against `PresentMonAPI2Loader.lib` and deploy `PresentMonAPI2Loader.dll` with your client. The service records the path to its matching `PresentMonAPI2.dll` at startup. The loader uses that path. Clients that load the API directly should use the DLL beside `PresentMonService.exe` in the package root. A separately shipped API DLL may be incompatible with the installed service.
+
+The service runs as LocalSystem and defaults to ETW session `FluentPMService` (Intel used `PMService`). The [standalone console](README-ConsoleApplication.md#trace-sessions) starts its own session.
 
 ## Diagnostics
 

@@ -62,9 +62,9 @@ To add your own test directory with ETL files and gold CSV files:
 
 ### Method 2: Command Line Parameter
 
-Run the test executable directly with the `--opttestdir` parameter:
+From the repository root, run the test executable with `--opttestdir`. The examples use Debug x64 and the default `PresentMonVersion` in `Version.props`. Adjust the configuration, version and platform to match your build.
 ```
-PresentMonTests.exe --opttestdir="C:\path\to\your\tests"
+build\Debug\PresentMonTests-2.6.0-x64.exe --opttestdir="C:\path\to\your\tests"
 ```
 
 ### Method 3: Environment Variable
@@ -72,7 +72,7 @@ PresentMonTests.exe --opttestdir="C:\path\to\your\tests"
 Set the `PRESENTMON_ADDITIONAL_TEST_DIR` environment variable:
 ```cmd
 set PRESENTMON_ADDITIONAL_TEST_DIR=C:\path\to\your\tests
-PresentMonTests.exe
+build\Debug\PresentMonTests-2.6.0-x64.exe
 ```
 
 ### Test Directory Structure

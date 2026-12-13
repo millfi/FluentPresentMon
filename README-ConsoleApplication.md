@@ -1,10 +1,14 @@
 # PresentMon Console Application
 
-The PresentMon/ directory contains source for a standalone console application that uses the
-*PresentMon SDK* to capture and analyze graphics applications, outputting data to the console and/or
-CSV file(s).
+The standalone console collects ETW events directly through PresentData and computes frame metrics using CommonUtilities. It can also analyze saved ETL files. It runs independently of the GUI and the PresentMon service.
 
 After [installing the MSIX](IntelPresentMon/PMInstaller/README.md), run `fluent-presentmon-console.exe --help` in PowerShell.
+
+## Trace sessions
+
+**Change from Intel PresentMon.** This fork packages the console as `fluent-presentmon-console.exe` and changes the service session from `PMService` to `FluentPMService`. Both consoles still default to `PresentMon`. Use a distinct `--session_name` for each simultaneous capture. Both `--stop_existing_session` and `--terminate_existing_session` can stop another capture with the same session name.
+
+Live collection requires elevation or membership in Performance Log Users. See [access troubleshooting](README.md#user-access-denied).
 
 ## Command line options
 
@@ -37,7 +41,7 @@ After [installing the MSIX](IntelPresentMon/PMInstaller/README.md), run `fluent-
 | `--timed seconds`              | Stop recording after the specified amount of time. |
 | `--scroll_indicator`           | Enable scroll lock while recording. |
 | `--track_gpu_video`            | Track the video encode/decode portion of GPU work separately from other engines. |
-| `--no_track_display`           | Do not track frames all the way to display. |
+| `--no_track_display`           | Disable display tracking.  Requires --no_track_gpu.  Do not combine with --track_pc_latency. |
 | `--no_track_input`             | Do not track keyboard/mouse clicks impacting each frame. |
 | `--no_track_gpu`               | Do not track the duration of GPU work in each frame. |
 
@@ -53,10 +57,11 @@ After [installing the MSIX](IntelPresentMon/PMInstaller/README.md), run `fluent-
 | Beta Options                   |     |
 | ------------------------------ | --- |
 | `--track_frame_type`           | Track the type of each displayed frame; requires application and/or driver instrumentation using Intel-PresentMon provider. |
-| `--track_hw_measurements`      | Tracks HW-measured latency and/or power data coming from a LMT and/or PCAT device. |
-| `--track_app_timing`           | Track app timines for each displayed frame; requires application and/or driver instrumentation using Intel-PresentMon provider. |
+| `--track_hw_measurements`      | Receive hardware measurement events.  Their values are discarded and do not appear in CSV output. |
+| `--track_app_timing`           | Track app times for each displayed frame; requires application and/or driver instrumentation using Intel-PresentMon provider. |
 | `--track_hybrid_present`       | Tracks if the present is a hybrid present and is performing a cross adapter copy. |
-| `--track_pc_latency`           | Track app timines for each displayed frame; requires application instrumentation using PC Latency events. |
+| `--track_pc_latency`           | Track PC latency using application PC Latency events.  Requires display tracking. |
+| `--set_circular_buffer_size count` | Set the present event buffer size to a power of two.  Use zero for the default of 2048. |
 
 ## Comma-separated value (CSV) file output
 
@@ -67,7 +72,7 @@ creation time in ISO 8601 format.  To specify your own output location, use the 
 command line argument.
 
 If `--multi_csv` is used, then one CSV is created for each process captured and
-"-\<ProcessName>-\<ProcessId>" is appended to the file name.
+`-<ProcessName>-<ProcessId>` is appended before the extension. If the name is unknown, only `-<ProcessId>` is appended.
 
 If `--hotkey` is used, then one CSV is created for each time recording is started and "-\<Index>" is
 appended to the file name.
@@ -102,7 +107,7 @@ Other columns in the current format include the following. Some require the opti
 | *MsCPUBusy*            | How long the CPU spent working on this frame before presenting it. |
 | *MsCPUWait*            | How long the CPU spent waiting before starting the next frame. |
 | *MsGPULatency*         | How long it took from the start of this frame until the GPU started working on it. |
-| *MsGPUTime*            | The total amount of time that GPU was working on this frame. |
+| *MsGPUTime*            | Elapsed GPU time for this frame including both busy and wait time. |
 | *MsGPUBusy*            | How long the GPU was actively working on this frame (i.e., the time during which at least one GPU engine is executing work from the target process). |
 | *MsGPUWait*            | How long the GPU was idle while working on this frame. |
 | *MsVideoBusy*          | How long the GPU video encode/decode engines were actively working on this frame. |
@@ -122,7 +127,9 @@ Other columns in the current format include the following. Some require the opti
 | *MsFlipDelay*          | Delay added to when the Present() was displayed. |
 | *PresentId*            | The present identifier for the VidPnSourceId and LayerIndex pair. |
 
-Some metrics are enabled or disabled depending on the command line options:
+In the current CSV format, the following options control which columns appear.
+
+**Avoid combining `--no_track_gpu --no_track_display --track_pc_latency`.** The writer omits the `MsPCLatency` header but still writes its value or `NA`. Every field after it shifts by one column. Keep display tracking enabled when collecting PC latency.
 
 | Command line option  | Enabled metrics | Disabled metrics |
 | -------------------- | --------------- | ---------------- |
@@ -140,7 +147,13 @@ Some metrics are enabled or disabled depending on the command line options:
 | `--v1_metrics`       |                 | Most of the above metrics.  See a [1.x README.md](https://github.com/GameTechDev/PresentMon/blob/v1.9.2/README.md#csv-columns) for details on Presentmon 1.x metrics. |
 | `--v2_metrics`       |                 | Most of the above metrics.  See a [2.x README.md](https://github.com/GameTechDev/PresentMon/blob/v2.3.0/README-ConsoleApplication.md#csv-columns) for details on Presentmon 2.x metrics. |
 
-The following values are used in the PresentMode column:
+### Diagnostic options
+
+The parser also accepts options omitted from `--help`. The table above describes `--write_display_time` and `--write_frame_id`. The other internal switches are `--disable_offline_backpressure` for offline playback, `--track_etw_status` for ETW status tracking, and `--debug_verbose_trace` in builds with `PRESENTMON_ENABLE_DEBUG_TRACE`. These switches do not guarantee extra columns in the current CSV format.
+
+### Present modes
+
+Unknown or unmapped modes appear as `Other`. The named modes are listed below.
 
 | PresentMode                           | Description |
 | ------------------------------------- | ----------- |

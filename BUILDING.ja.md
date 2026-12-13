@@ -12,9 +12,9 @@
 
 - [winapp CLI](https://github.com/microsoft/WinAppCli)（`winget install Microsoft.winappcli --source winget`）および x64 リテール版 VCLibs デスクトップフレームワーク（MSIX パッケージング用）。
 
-注意: PresentData ライブラリまたは PresentMon コンソールアプリケーションのみをビルドする場合は、
-Visual Studio のみで十分です。その他のビルドおよびソース依存関係に関する手順は無視し、
-`PresentData\PresentData.vcxproj` または `PresentMon\ConsoleApplication.sln` をビルドしてください。
+### PresentData またはコンソール版だけをビルドする場合
+
+`PresentData\PresentData.vcxproj` と `PresentMon\ConsoleApplication.sln` は、どちらも CommonUtilities をビルドします。vcpkg の MSBuild 統合を有効にし、リポジトリの `vcpkg.json` にある Boost、cereal などの依存関係を `x64-windows-static` 用に復元してください。`/p:PlatformToolset=v145` を指定し、x64 の Release または Debug でビルドします。WinUI の復元、テストデータ、パッケージ作成ツール、署名は省略できます。
 
 ## ソース依存関係のインストール
 
@@ -34,7 +34,7 @@ Visual Studio のみで十分です。その他のビルドおよびソース依
 
     キャプチャアプリケーションは WinUI 3 を使用しています。同梱のプリセットとブロックリストは `IntelPresentMon\AppWinUICpp\Assets` にあり、ネイティブカーネルはこれらのアセットを実行ファイルと共にステージングします。
 
-2. 信頼済みテスト証明書を作成してインストールします。これは、デフォルトの署名付き Release ビルドで必要です。後述のオプトイン方式の未署名 Release ワークフローでは証明書は不要です。署名付きワークフローの場合は、コマンドシェルを管理者として開き、以下を実行してください:
+2. **KernelProcess を単体で署名付き Release ビルドする場合のみ**、ビルド後の署名処理が `PrivateCertStore` の開発用証明書を参照します。以下は証明書ツールがあるローカルテスト環境向けの従来の手順です。Debug と、署名の有無を問わず MSIX を作成する場合は省略してください。
 
     ```bat
     > makecert -r -pe -n "CN=Test Certificate - For Internal Use Only" -ss PrivateCertStore testcert.cer
@@ -62,7 +62,7 @@ PresentBench と、生成された control-pipe、shared-memory、ETW、UI-mutex
 プリセットをプッシュし、installed-service の状態やユーザー設定を変更することなく、
 5 秒間、カーネル所有の可視オーバーレイを必要とします。
 
-`winapp` CLI を使用して署名済み Release MSIX をビルドするには、以下を実行してください：
+**Intel PresentMon からの変更点**　このフォークでは Windows 11 x64 用の MSIX を配布します。インストーラー作成スクリプトはネイティブ部分を未署名でビルドし、パッケージ内のカーネルのマニフェストを更新します。署名付きの場合は、指定した PFX でカーネルとパッケージに署名します。開発用に署名するには `winapp` CLI で以下を実行します。
 
 ```powershell
 > winapp cert generate --manifest IntelPresentMon\PMInstaller\Package.appxmanifest --output build\devcert.pfx
@@ -115,10 +115,6 @@ fluent-presentmon-console.exe --help
 - vcpkg がソリューションのビルドと同じ Visual Studio インストールを使用していることを確認してください。必要に応じて、vcpkg を実行する前に `VCPKG_VISUAL_STUDIO_PATH` を設定してください。
 
 
-- PresentMon.exe から「A referral was returned form the server.」というエラーダイアログが表示された場合、
-  PresentMon サービスの署名に使用された証明書が信頼済みルートにインストールされていない
-  可能性が高いです。信頼済みテスト証明書のセットアップが正常に完了していることを確認してください。
-  インストーラーを別の PC でビルドした場合や、信頼できる第三者から入手した場合は、
-  対象の PC にも証明書をインストールする必要があります。
+- `PresentMon.exe` で「A referral was returned from the server.」と表示された場合は、uiAccess を使うカーネルの署名とインストール先を確認してください。自己署名の MSIX では、インストール先の PC がパッケージ署名用の証明書を信頼していることも確認します。
 
 - IDE を管理者として起動せずに IDE からの実行やテストの実行などを行うには、開発ユーザーを Performance Log Users グループに追加してください。

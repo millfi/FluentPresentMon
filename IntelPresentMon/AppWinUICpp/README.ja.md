@@ -1,5 +1,7 @@
 # PresentMon ネイティブ WinUI インターフェース
 
+**Intel PresentMon からの変更点**　CEF の操作画面を WinUI 3 に置き換えました。自動ターゲティングにはカーネルが計測したフレームごとの GPU Busy を使用します。
+
 [MSIX のインストール](../PMInstaller/README.ja.md)後に `fluent-presentmon.exe` を実行すると、C++/WinRT の WinUI 3 コントロールパネルが開きます。
 
 `PresentMonUI.vcxproj` は x64 をターゲットとし、C++/WinRT、Windows App SDK 2.0.1、Windows C++/WinRT 2.0.240405.15、および Windows SDK BuildTools 10.0.26100.4948 を使用します。ネイティブパッケージ参照には v145 ツールセットを備えた Visual Studio 2026 18.7 以降が必要です（検証済みツールチェーンは 18.9）。開発者ビルドでは、パッケージ化されていない自己完結型の Windows App SDK デプロイメントが作成されます。開発用の完全な `ui` ディレクトリは `PresentMon.exe` の隣に配置しておく必要があり、.NET ランタイムのデプロイやインストールは不要です。
@@ -19,7 +21,7 @@
 - `MainWindow.xaml` および `MainWindow.xaml.cpp`: アダプティブナビゲーション、プロセス検索、プリセット、キャプチャコントロール、テーマ選択、およびネイティブファイルピッカー。
 - `Views`: グラフおよびリードアウトの編集、検索可能なメトリクス、統計、デバイス、色、軸、ラベル、ウィジェットの並び替え、設定、およびグローバルショートカット。
 - `Services/AppSession`: セッションライフタイム、ネイティブイベント、デバウンスされた永続化、ターゲット選択、キャプチャタイマー、および UI 変更の調整。
-- `Services/WindowsServices`: ネイティブウィンドウおよびプロセス検出と、PDH ベースの自動 GPU ターゲティング。
+- `Services/WindowsServices`: ネイティブウィンドウとプロセスの検出。自動ターゲティングでは `KernelClient::ProbeGpuBusy` を通じてカーネルから GPU Busy の集計値を取得します。
 - `Core`: JSON モデルとマイグレーション、仕様構築、アトミックな永続化、およびターゲット選択ロジック。
 - `Interop`: ネイティブカーネルと共有される cereal バイナリ名前付きパイプクライアント。
 - `Assets/Presets`: 4 つの組み込みオーバーレイロードアウト。

@@ -2,7 +2,7 @@
   "cerealVersion": "1.3.2",
   "cerealSource": "https://github.com/USCiLab/cereal/archive/refs/tags/v1.3.2.zip",
   "cerealArchiveSha256": "E72C3FA8FE3D531247773E346E6824A4744CC6472A25CF9B30599CD52146E2AE",
-  "compiler": "19.51.36256.0",
+  "compiler": "19.52.37029.0",
   "platform": "Windows x64, little-endian",
   "framing": "uint32 body byte count; cereal BinaryOutputArchive(PacketHeader, payload)",
   "sourceHeaders": [
@@ -12,7 +12,7 @@
     },
     {
       "path": "IntelPresentMon/KernelProcess/kact/Introspect.h",
-      "sha256": "E2932FE148C97D2D4E4E80D8ED35CE7A16949D6E3869F21B6A7C931374251246"
+      "sha256": "782D329F5B9CDEFFBA004F2873204D5C6FBE8242C11A42959D5DC4A2791005A4"
     },
     {
       "path": "IntelPresentMon/KernelProcess/kact/OpenSession.h",
@@ -24,7 +24,7 @@
     },
     {
       "path": "IntelPresentMon/Core/source/kernel/OverlaySpec.h",
-      "sha256": "4AD0076B8D4E27B3BABD62C1C1A06C82DF2BE4BE55A3D38D193FBF8A79B3B2AB"
+      "sha256": "FAC2DCCFCED155EB558A95256BA7A29A9203F45D873215635CE6C1F765678EA1"
     },
     {
       "path": "IntelPresentMon/Core/source/gfx/layout/Enums.h",

@@ -12,9 +12,9 @@
 
 - [winapp CLI](https://github.com/microsoft/WinAppCli) (`winget install Microsoft.winappcli --source winget`) and the x64 retail VCLibs Desktop framework (for MSIX packaging).
 
-Note: if you only want to build the PresentData library, or the PresentMon Console application
-you only need Visual Studio.  Ignore the other build and source dependency instructions and build
-`PresentData\PresentData.vcxproj` or `PresentMon\ConsoleApplication.sln`.
+### Building only PresentData or the console
+
+Both `PresentData\PresentData.vcxproj` and `PresentMon\ConsoleApplication.sln` build CommonUtilities. Enable vcpkg MSBuild integration and restore the repository manifest (`vcpkg.json`) for `x64-windows-static`, including Boost and cereal. Build Release or Debug for x64 with `/p:PlatformToolset=v145`. You can skip WinUI restore, test data, packaging tools and signing for these targets.
 
 ## Install Source Dependencies
 
@@ -34,7 +34,7 @@ you only need Visual Studio.  Ignore the other build and source dependency instr
 
     The capture application uses WinUI 3. Its bundled presets and blocklist are in `IntelPresentMon\AppWinUICpp\Assets`; the native kernel stages these assets alongside the executable.
 
-2. Create and install a trusted test certificate. This is required for the default signed Release build. The opt-in unsigned Release workflow below does not require a certificate. For the signed workflow, open a command shell as administrator and run the following:
+2. **Only for direct, signed Release builds of KernelProcess.** The project post-build step looks for a development certificate in `PrivateCertStore`. The following legacy commands are for a local test machine with the certificate tools installed. Skip them for Debug and both MSIX workflows.
 
     ```bat
     > makecert -r -pe -n "CN=Test Certificate - For Internal Use Only" -ss PrivateCertStore testcert.cer
@@ -63,7 +63,7 @@ shared-memory, ETW, UI-mutex, log, and UI-data names. It pushes the Basic
 preset and requires a visible kernel-owned overlay for five seconds without
 touching installed-service state or user preferences.
 
-To build and sign the Release MSIX using `winapp` CLI:
+**Change from Intel PresentMon.** This fork distributes a Windows 11 x64 MSIX. The installer helper builds unsigned native outputs, updates the kernel manifest in the package layout and uses the supplied PFX to sign the kernel and package. For a signed development build, run the following commands with `winapp` CLI installed.
 
 ```powershell
 > winapp cert generate --manifest IntelPresentMon\PMInstaller\Package.appxmanifest --output build\devcert.pfx
@@ -116,10 +116,6 @@ fluent-presentmon-console.exe --help
 - Make sure vcpkg is using the same Visual Studio installation as the solution build. If needed, set `VCPKG_VISUAL_STUDIO_PATH` before running vcpkg.
 
 
-- If you get an error dialog from PresentMon.exe stating "A referral was returned form the server."
-  you most likely do not have the certificate that the PresentMon service was signed with installed
-  into your trusted root.  Ensure that the trusted test certificate setup completed successfully.  If
-  you built the installer on another PC or received it from a trusted third party, you need to
-  install the certificate on the target PC as well.
+- If `PresentMon.exe` reports "A referral was returned from the server", check the signature and trusted installation location of the uiAccess kernel. For a self-signed MSIX, verify that the target machine trusts the package signing certificate.
 
 - Add the development user to the Performance Log Users group to run from the IDE, run tests, etc. without launching the IDE as administrator.

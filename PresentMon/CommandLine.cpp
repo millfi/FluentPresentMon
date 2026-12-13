@@ -283,7 +283,7 @@ void PrintUsage()
         LR"(--timed seconds)",    LR"(Stop recording after the specified amount of time.)",
         LR"(--scroll_indicator)", LR"(Enable scroll lock while recording.)",
         LR"(--track_gpu_video)",  LR"(Track the video encode/decode portion of GPU work separately from other engines.)",
-        LR"(--no_track_display)", LR"(Do not track frames all the way to display.)",
+        LR"(--no_track_display)", LR"(Disable display tracking. Requires --no_track_gpu. Do not combine with --track_pc_latency.)",
         LR"(--no_track_input)",   LR"(Do not track keyboard/mouse clicks impacting each frame.)",
         LR"(--no_track_gpu)",     LR"(Do not track the duration of GPU work in each frame.)",
 
@@ -297,11 +297,11 @@ void PrintUsage()
 
         LR"(--Beta Options)", nullptr,
         LR"(--track_frame_type)",      LR"(Track the type of each displayed frame; requires application and/or driver instrumentation using Intel-PresentMon provider.)",
-        LR"(--track_hw_measurements)", LR"(Tracks HW-measured latency and/or power data coming from a LMT and/or PCAT device.)",
+        LR"(--track_hw_measurements)", LR"(Receive hardware measurement events. Their values are discarded and do not appear in CSV output.)",
         LR"(--track_app_timing)", LR"(Track app times for each displayed frame; requires application and/or driver instrumentation using Intel-PresentMon provider.)",
         LR"(--track_hybrid_present)", LR"(Tracks if the present is a hybrid present and is performing a cross adapter copy.)",
-        LR"(--track_pc_latency)", LR"(Track app timines for each displayed frame; requires application instrumentation using PC Latency events.)",
-        LR"(--set_circular_buffer_size)", LR"(Overide the default present event circular buffer size of 2048. Must be a power of 2.)",
+        LR"(--track_pc_latency)", LR"(Track PC latency using application PC Latency events. Requires display tracking.)",
+        LR"(--set_circular_buffer_size count)", LR"(Set the present event buffer size to a power of two. Use zero for the default of 2048.)",
     };
 
     // Layout

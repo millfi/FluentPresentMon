@@ -1,5 +1,7 @@
 # PresentMon native WinUI interface
 
+**Change from Intel PresentMon.** The native WinUI 3 control panel replaces the CEF interface. This fork uses the kernel's per-frame GPU Busy samples for automatic targeting.
+
 After [installing the MSIX](../PMInstaller/README.md), run `fluent-presentmon.exe` to open the C++/WinRT WinUI 3 control panel.
 
 `PresentMonUI.vcxproj` targets x64 and uses C++/WinRT, Windows App SDK 2.0.1,
@@ -40,8 +42,7 @@ builds.
   colors, axes, labels, widget ordering, settings, and global shortcuts.
 - `Services/AppSession`: session lifetime, native events, debounced persistence,
   target selection, capture timers, and coordination of UI changes.
-- `Services/WindowsServices`: native window and process discovery plus PDH-based
-  automatic GPU targeting.
+- `Services/WindowsServices`: native window and process discovery. Automatic targeting uses `KernelClient::ProbeGpuBusy` to request GPU Busy totals from the kernel.
 - `Core`: JSON models and migrations, specification construction, atomic
   persistence, and target-selection logic.
 - `Interop`: the cereal binary named-pipe client shared with the native kernel.

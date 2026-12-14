@@ -1,0 +1,38 @@
+IntelPresentMon/CommonUtilities/reg/Registry.h
+  h_4a474869a69419 106-108,159-160,169-171,195
+IntelPresentMon/PMInstaller/README.ja.md
+  h_4a474869a69419 77-78,81-82
+IntelPresentMon/PMInstaller/README.md
+  h_4a474869a69419 77-78,81-82
+IntelPresentMon/PresentMonAPI2Loader/Implementation.cpp
+  h_4a474869a69419 14,82-96,149-157
+IntelPresentMon/PresentMonAPI2Loader/MiddlewareDiscovery.h
+  h_4a474869a69419 1-145
+IntelPresentMon/PresentMonAPI2Loader/PresentMonAPI2Loader.vcxproj
+  h_4a474869a69419 114
+IntelPresentMon/PresentMonAPI2Loader/PresentMonAPI2Loader.vcxproj.filters
+  h_4a474869a69419 26-28
+IntelPresentMon/PresentMonService/GlobalIdentifiers.h
+  h_4a474869a69419 7
+IntelPresentMon/PresentMonService/ServiceMain.cpp
+  h_4a474869a69419 30-31
+IntelPresentMon/UnitTests/MiddlewareDiscoveryTests.cpp
+  h_4a474869a69419 1-103
+IntelPresentMon/UnitTests/UnitTests.vcxproj
+  h_4a474869a69419 110
+IntelPresentMon/UnitTests/UnitTests.vcxproj.filters
+  h_4a474869a69419 10
+README-Service.md
+  h_4a474869a69419 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c07ac1599d12ef2d08c0d1a473e19f95b8c9b67a",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

@@ -43,11 +43,13 @@ namespace pmon::util::log
 			GlobalPolicy::Get().SetSubsystem(Subsystem::IntelPresentmon);
 			bool synchronousMode = false;
 			bool enableDiagnostics = false;
-			try {
-				synchronousMode = *::p2c::cli::Options::Get().logSynchronous;
-				enableDiagnostics = *::p2c::cli::Options::Get().enableDiagnostic;
+			if (::p2c::cli::Options::IsInitialized()) {
+				try {
+					synchronousMode = *::p2c::cli::Options::Get().logSynchronous;
+					enableDiagnostics = *::p2c::cli::Options::Get().enableDiagnostic;
+				}
+				catch (...) {}
 			}
-			catch (...) {}
 			// channel (use custom deleter to ensure deletion in this module's heap)
 			auto pChannel = std::shared_ptr<IChannel>{ new Channel{ synchronousMode }, [](Channel* p) { delete p; } };
 			// error resolver

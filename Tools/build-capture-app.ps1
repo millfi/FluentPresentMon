@@ -4,6 +4,7 @@ param(
     [string]$Configuration = "Debug",
     [switch]$UnsignedRelease,
     [switch]$SkipRestore,
+    [switch]$SkipUiBuild,
     [switch]$RunNativeTests,
     [string]$VisualStudioPath,
     [string]$PlatformToolset,
@@ -13,6 +14,9 @@ param(
 $ErrorActionPreference = "Stop"
 if ($UnsignedRelease -and $Configuration -ne "Release") {
     throw "Use -UnsignedRelease only with -Configuration Release."
+}
+if ($SkipUiBuild -and $RunNativeTests) {
+    throw "Use -SkipUiBuild only without -RunNativeTests."
 }
 $repoRoot = Split-Path $PSScriptRoot -Parent
 $nativeConfiguration = if ($Configuration -eq "Debug") { "Debug" } else { "Release" }
@@ -73,20 +77,22 @@ try {
         )
     }
     $env:VCPKG_VISUAL_STUDIO_PATH = $VisualStudioPath
-    $uiBuildParameters = @{
-        Configuration = $nativeConfiguration
-        VisualStudioPath = $VisualStudioPath
-        PlatformToolset = $PlatformToolset
-    }
-    if ($SkipRestore) {
-        $uiBuildParameters.SkipRestore = $true
-    }
-    if ($RunNativeTests) {
-        $uiBuildParameters.RunTests = $true
-    }
-    & (Join-Path $repoRoot "Tools\build-ui-cpp.ps1") @uiBuildParameters
-    if ($LASTEXITCODE -ne 0) {
-        throw "The native WinUI application build failed with exit code $LASTEXITCODE."
+    if (-not $SkipUiBuild) {
+        $uiBuildParameters = @{
+            Configuration = $nativeConfiguration
+            VisualStudioPath = $VisualStudioPath
+            PlatformToolset = $PlatformToolset
+        }
+        if ($SkipRestore) {
+            $uiBuildParameters.SkipRestore = $true
+        }
+        if ($RunNativeTests) {
+            $uiBuildParameters.RunTests = $true
+        }
+        & (Join-Path $repoRoot "Tools\build-ui-cpp.ps1") @uiBuildParameters
+        if ($LASTEXITCODE -ne 0) {
+            throw "The native WinUI application build failed with exit code $LASTEXITCODE."
+        }
     }
 
     # Native pre-build steps use Windows PowerShell, including when this script runs in PowerShell 7.

@@ -98,10 +98,12 @@ try {
 
         $global:LASTEXITCODE = 0
         & (Join-Path $PSScriptRoot 'build-capture-app.ps1') -Configuration Release -UnsignedRelease `
-            -SkipRestore:$SkipRestore -RunNativeTests:$RunNativeTests -VisualStudioPath $VisualStudioPath -PlatformToolset v145 -VcpkgRoot $VcpkgRoot
+            -SkipRestore:$SkipRestore -SkipUiBuild:(-not $RunNativeTests) -RunNativeTests:$RunNativeTests `
+            -VisualStudioPath $VisualStudioPath -PlatformToolset v145 -VcpkgRoot $VcpkgRoot
         if ($LASTEXITCODE -ne 0) { throw 'Capture application build failed.' }
 
-        & (Join-Path $PSScriptRoot 'build-ui-cpp.ps1') -Configuration Release -Msix -SkipRestore:$SkipRestore -VisualStudioPath $VisualStudioPath -PlatformToolset v145
+        & (Join-Path $PSScriptRoot 'build-ui-cpp.ps1') -Configuration Release -Msix `
+            -SkipRestore:($SkipRestore -or $RunNativeTests) -VisualStudioPath $VisualStudioPath -PlatformToolset v145
         if ($LASTEXITCODE -ne 0) { throw 'Framework-dependent UI build failed.' }
 
         $env:VCPKG_VISUAL_STUDIO_PATH = $VisualStudioPath

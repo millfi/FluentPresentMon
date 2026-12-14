@@ -254,17 +254,16 @@ namespace pmon::ui::views
         const auto& intro = session_->Introspection();
         const auto& widgets = session_->Widgets();
         if (intro.Metrics.empty()) {
+            summary_.Visibility(Visibility::Visible);
             summary_.Text(Text("Metric information is not available yet. Connect to PresentMon to edit the loadout."));
         }
         else if (widgets.empty()) {
+            summary_.Visibility(Visibility::Visible);
             summary_.Text(Text("Add a graph or readout to start your overlay."));
         }
         else {
-            const auto count = widgets.size();
-            summary_.Text(pmon::ui::localization::Format(count == 1
-                ? "{0} widget in display order. Drag cards to reorder, or use Move up and Move down."
-                : "{0} widgets in display order. Drag cards to reorder, or use Move up and Move down.",
-                { std::to_string(count) }));
+            summary_.Text(L"");
+            summary_.Visibility(Visibility::Collapsed);
         }
     }
 

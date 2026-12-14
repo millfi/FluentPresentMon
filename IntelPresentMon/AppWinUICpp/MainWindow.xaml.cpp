@@ -570,14 +570,6 @@ void MainWindow::RenderView()
     settingsView_.reset();
 
     PageTitle().Text(section_ == L"Data" ? Local("Data processing") : Local(ToString(section_)));
-    if (section_ == L"Overview") PageDescription().Text(Local("Choose an application, configure the overlay, and capture performance data."));
-    else if (section_ == L"Loadout") PageDescription().Text(Local("Build your custom overlay with graphs and readouts. Changes are saved automatically."));
-    else if (section_ == L"Overlay") PageDescription().Text(Local("Control where the overlay appears and how it looks."));
-    else if (section_ == L"Data") PageDescription().Text(Local("Configure sampling, timing, and device selection."));
-    else if (section_ == L"Capture") PageDescription().Text(Local("Choose how performance data is recorded."));
-    else if (section_ == L"Logging") PageDescription().Text(Local("Access diagnostic logs."));
-    else if (section_ == L"Other") PageDescription().Text(Local("Manage shortcuts, targeting, and application preferences."));
-    else PageDescription().Text(Local("Application, service, and build information."));
 
     if (section_ == L"Loadout") {
         auto weak = get_weak();

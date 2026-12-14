@@ -54,14 +54,6 @@
   <data name="Logging" xml:space="preserve"><value>Logging</value></data>
   <data name="Other" xml:space="preserve"><value>Other</value></data>
   <data name="About" xml:space="preserve"><value>About</value></data>
-  <data name="Choose_an_application__configure_the_overlay__and_capture_performance_data_" xml:space="preserve"><value>Choose an application, configure the overlay, and capture performance data.</value></data>
-  <data name="Build_your_custom_overlay_with_graphs_and_readouts__Changes_are_saved_automatically_" xml:space="preserve"><value>Build your custom overlay with graphs and readouts. Changes are saved automatically.</value></data>
-  <data name="Control_where_the_overlay_appears_and_how_it_looks_" xml:space="preserve"><value>Control where the overlay appears and how it looks.</value></data>
-  <data name="Configure_sampling__timing__and_device_selection_" xml:space="preserve"><value>Configure sampling, timing, and device selection.</value></data>
-  <data name="Choose_how_performance_data_is_recorded_" xml:space="preserve"><value>Choose how performance data is recorded.</value></data>
-  <data name="Access_diagnostic_logs_" xml:space="preserve"><value>Access diagnostic logs.</value></data>
-  <data name="Manage_shortcuts__targeting__and_application_preferences_" xml:space="preserve"><value>Manage shortcuts, targeting, and application preferences.</value></data>
-  <data name="Application__service__and_build_information_" xml:space="preserve"><value>Application, service, and build information.</value></data>
 
   <data name="Start_capture" xml:space="preserve"><value>Start capture</value></data>
   <data name="Stop_capture" xml:space="preserve"><value>Stop capture</value></data>
@@ -223,8 +215,6 @@
   <data name="Save_loadout" xml:space="preserve"><value>Save loadout</value></data>
   <data name="Metric_information_is_not_available_yet__Connect_to_PresentMon_to_edit_the_loadout_" xml:space="preserve"><value>Metric information is not available yet. Connect to PresentMon to edit the loadout.</value></data>
   <data name="Add_a_graph_or_readout_to_start_your_overlay_" xml:space="preserve"><value>Add a graph or readout to start your overlay.</value></data>
-  <data name="_0__widget_in_display_order__Drag_cards_to_reorder__or_use_Move_up_and_Move_down_" xml:space="preserve"><value>{0} widget in display order. Drag cards to reorder, or use Move up and Move down.</value></data>
-  <data name="_0__widgets_in_display_order__Drag_cards_to_reorder__or_use_Move_up_and_Move_down_" xml:space="preserve"><value>{0} widgets in display order. Drag cards to reorder, or use Move up and Move down.</value></data>
   <data name="Overlay_widgets__Drag_to_reorder__or_use_each_widget_s_move_buttons_" xml:space="preserve"><value>Overlay widgets. Drag to reorder, or use each widget's move buttons.</value></data>
   <data name="Move_widget_up" xml:space="preserve"><value>Move widget up</value></data>
   <data name="Move_widget_down" xml:space="preserve"><value>Move widget down</value></data>

@@ -90,8 +90,6 @@
                 <StackPanel Spacing="6">
                     <TextBlock x:Name="PageTitle" x:Uid="PageTitle" Text="Overview" Style="{ThemeResource TitleTextBlockStyle}"
                                AutomationProperties.HeadingLevel="Level1" />
-                    <TextBlock x:Name="PageDescription" TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
                 <InfoBar x:Name="ConnectionNotice" Grid.Row="1" IsClosable="False"
                          Severity="Informational" AutomationProperties.AutomationId="ConnectionStatus" />

@@ -55,14 +55,6 @@
   <data name="Logging" xml:space="preserve"><value>ログ</value></data>
   <data name="Other" xml:space="preserve"><value>その他</value></data>
   <data name="About" xml:space="preserve"><value>情報</value></data>
-  <data name="Choose_an_application__configure_the_overlay__and_capture_performance_data_" xml:space="preserve"><value>アプリケーションを選択し、オーバーレイを設定してパフォーマンスデータをキャプチャします。</value></data>
-  <data name="Build_your_custom_overlay_with_graphs_and_readouts__Changes_are_saved_automatically_" xml:space="preserve"><value>グラフと読み取り値でカスタムオーバーレイを作成します。変更は自動的に保存されます。</value></data>
-  <data name="Control_where_the_overlay_appears_and_how_it_looks_" xml:space="preserve"><value>オーバーレイの表示位置と外観を設定します。</value></data>
-  <data name="Configure_sampling__timing__and_device_selection_" xml:space="preserve"><value>サンプリング、タイミング、デバイス選択を設定します。</value></data>
-  <data name="Choose_how_performance_data_is_recorded_" xml:space="preserve"><value>パフォーマンスデータの記録方法を設定します。</value></data>
-  <data name="Access_diagnostic_logs_" xml:space="preserve"><value>診断ログを確認します。</value></data>
-  <data name="Manage_shortcuts__targeting__and_application_preferences_" xml:space="preserve"><value>ショートカット、対象選択、アプリケーション設定を管理します。</value></data>
-  <data name="Application__service__and_build_information_" xml:space="preserve"><value>アプリケーション、サービス、ビルド情報。</value></data>
 
   <data name="Start_capture" xml:space="preserve"><value>キャプチャを開始</value></data>
   <data name="Stop_capture" xml:space="preserve"><value>キャプチャを停止</value></data>
@@ -168,7 +160,7 @@
   <data name="Polling_cadence_recommendation" xml:space="preserve"><value>ポーリング間隔の推奨</value></data>
   <data name="Polling_rate" xml:space="preserve"><value>ポーリングレート</value></data>
   <data name="Polling_rate_in_hertz" xml:space="preserve"><value>ポーリングレート (Hz)</value></data>
-  <data name="How_often_to_request_metric_data_from_the_API__in_hertz__This_sets_the_temporal_resolution_of_graphs_and_readouts_" xml:space="preserve"><value>API からメトリックデータを要求する頻度 (Hz)。グラフと読み取り値の時間分解能を決めます。</value></data>
+  <data name="How_often_to_request_metric_data_from_the_API__in_hertz__This_sets_the_temporal_resolution_of_graphs_and_readouts_" xml:space="preserve"><value>API からメトリックデータを要求する頻度 (Hz)。グラフとテキスト表示の時間分解能を決めます。</value></data>
   <data name="Telemetry_period" xml:space="preserve"><value>テレメトリ周期</value></data>
   <data name="Time_between_service_power_telemetry_requests__in_milliseconds__This_affects_metrics_such_as_GPU_power_and_temperature_" xml:space="preserve"><value>サービスに電力テレメトリを要求する間隔 (ミリ秒)。GPU 電力や温度などのメトリックに影響します。</value></data>
   <data name="Statistics_window" xml:space="preserve"><value>統計ウィンドウ</value></data>
@@ -218,18 +210,16 @@
   <data name="Build_and_service_information_will_appear_once_the_application_has_connected_" xml:space="preserve"><value>アプリケーションが接続するとビルドとサービスの情報が表示されます。</value></data>
 
   <data name="Add_graph" xml:space="preserve"><value>グラフを追加</value></data>
-  <data name="Add_readout" xml:space="preserve"><value>読み取り値を追加</value></data>
+  <data name="Add_readout" xml:space="preserve"><value>テキスト表示を追加</value></data>
   <data name="Open_loadout" xml:space="preserve"><value>構成を開く</value></data>
   <data name="Save_loadout" xml:space="preserve"><value>構成を保存</value></data>
   <data name="Metric_information_is_not_available_yet__Connect_to_PresentMon_to_edit_the_loadout_" xml:space="preserve"><value>メトリック情報をまだ利用できません。PresentMon に接続すると構成を編集できます。</value></data>
-  <data name="Add_a_graph_or_readout_to_start_your_overlay_" xml:space="preserve"><value>グラフまたは読み取り値を追加してオーバーレイを作成します。</value></data>
-  <data name="_0__widget_in_display_order__Drag_cards_to_reorder__or_use_Move_up_and_Move_down_" xml:space="preserve"><value>表示順に {0} 個のウィジェット。カードをドラッグするか、上へ移動/下へ移動を使って並べ替えます。</value></data>
-  <data name="_0__widgets_in_display_order__Drag_cards_to_reorder__or_use_Move_up_and_Move_down_" xml:space="preserve"><value>表示順に {0} 個のウィジェット。カードをドラッグするか、上へ移動/下へ移動を使って並べ替えます。</value></data>
+  <data name="Add_a_graph_or_readout_to_start_your_overlay_" xml:space="preserve"><value>グラフまたはテキスト表示を追加してオーバーレイを作成します。</value></data>
   <data name="Overlay_widgets__Drag_to_reorder__or_use_each_widget_s_move_buttons_" xml:space="preserve"><value>オーバーレイウィジェット。ドラッグまたは各ウィジェットの移動ボタンで並べ替えます。</value></data>
   <data name="Move_widget_up" xml:space="preserve"><value>ウィジェットを上へ移動</value></data>
   <data name="Move_widget_down" xml:space="preserve"><value>ウィジェットを下へ移動</value></data>
   <data name="Remove_widget" xml:space="preserve"><value>ウィジェットを削除</value></data>
-  <data name="Readout" xml:space="preserve"><value>読み取り値</value></data>
+  <data name="Readout" xml:space="preserve"><value>テキスト表示</value></data>
   <data name="Graph" xml:space="preserve"><value>グラフ</value></data>
   <data name="Widget_type" xml:space="preserve"><value>ウィジェットの種類</value></data>
   <data name="Graph_type" xml:space="preserve"><value>グラフの種類</value></data>
@@ -237,7 +227,7 @@
   <data name="Histogram" xml:space="preserve"><value>ヒストグラム</value></data>
   <data name="Add_metric_series" xml:space="preserve"><value>メトリック系列を追加</value></data>
   <data name="Graph_settings" xml:space="preserve"><value>グラフ設定</value></data>
-  <data name="Readout_settings" xml:space="preserve"><value>読み取り値の設定</value></data>
+  <data name="Readout_settings" xml:space="preserve"><value>テキスト表示の設定</value></data>
   <data name="Series__0_" xml:space="preserve"><value>系列 {0}</value></data>
   <data name="Remove_series__0_" xml:space="preserve"><value>系列 {0} を削除</value></data>
   <data name="Find_a_metric" xml:space="preserve"><value>メトリックを検索</value></data>
@@ -278,7 +268,7 @@
   <data name="Number_of_horizontal_divisions_in_the_grid_" xml:space="preserve"><value>グリッドの水平分割数。</value></data>
   <data name="Font_size" xml:space="preserve"><value>フォントサイズ</value></data>
   <data name="Text_size_for_this_graph_" xml:space="preserve"><value>このグラフの文字サイズ。</value></data>
-  <data name="Text_size_for_this_readout_" xml:space="preserve"><value>この読み取り値の文字サイズ。</value></data>
+  <data name="Text_size_for_this_readout_" xml:space="preserve"><value>このテキスト表示の文字サイズ。</value></data>
   <data name="Grid_color" xml:space="preserve"><value>グリッドの色</value></data>
   <data name="Text_color" xml:space="preserve"><value>文字色</value></data>
   <data name="Divider_color" xml:space="preserve"><value>区切り線の色</value></data>
@@ -292,8 +282,8 @@
   <data name="Device_name" xml:space="preserve"><value>デバイス名</value></data>
   <data name="Include_the_GPU_name_in_metric_labels_" xml:space="preserve"><value>メトリックラベルに GPU 名を含めます。</value></data>
   <data name="Include_device_name" xml:space="preserve"><value>デバイス名を含める</value></data>
-  <data name="Minimum" xml:space="preserve"><value>最小</value></data>
-  <data name="Maximum" xml:space="preserve"><value>最大</value></data>
+  <data name="Minimum" xml:space="preserve"><value>Minimum</value></data>
+  <data name="Maximum" xml:space="preserve"><value>Maximum</value></data>
   <data name="Autoscale" xml:space="preserve"><value>自動スケール</value></data>
   <data name="Select_the_application_with_the_largest_total_GPU_Busy_over_each_5_second_interval__The_first_interval_after_enabling_is_0_2_seconds__Switching_targets_stops_an_active_capture_" xml:space="preserve"><value>5 秒ごとに、GPU Busy の合計が最も大きいアプリケーションを選択します。有効にした直後の最初の間隔は 0.2 秒です。対象を切り替えると実行中のキャプチャを停止します。</value></data>
   <data name="Edit_hotkeys" xml:space="preserve"><value>ホットキーを編集</value></data>
@@ -315,16 +305,16 @@
   <data name="Failed_to_initialize_PresentMon_API__Ensure_PresentMon_Service_is_running_" xml:space="preserve"><value>PresentMon API を初期化できませんでした。PresentMon Service が実行中か確認してください。</value></data>
   <data name="Connected" xml:space="preserve"><value>接続済み</value></data>
   <data name="None" xml:space="preserve"><value>なし</value></data>
-  <data name="Average" xml:space="preserve"><value>平均</value></data>
-  <data name="99th_Percentile" xml:space="preserve"><value>99 パーセンタイル</value></data>
-  <data name="95th_Percentile" xml:space="preserve"><value>95 パーセンタイル</value></data>
-  <data name="90th_Percentile" xml:space="preserve"><value>90 パーセンタイル</value></data>
-  <data name="1st_Percentile" xml:space="preserve"><value>1 パーセンタイル</value></data>
-  <data name="5th_Percentile" xml:space="preserve"><value>5 パーセンタイル</value></data>
-  <data name="10th_Percentile" xml:space="preserve"><value>10 パーセンタイル</value></data>
+  <data name="Average" xml:space="preserve"><value>Average</value></data>
+  <data name="99th_Percentile" xml:space="preserve"><value>99th Percentile</value></data>
+  <data name="95th_Percentile" xml:space="preserve"><value>95th Percentile</value></data>
+  <data name="90th_Percentile" xml:space="preserve"><value>90th Percentile</value></data>
+  <data name="1st_Percentile" xml:space="preserve"><value>1st Percentile</value></data>
+  <data name="5th_Percentile" xml:space="preserve"><value>5th Percentile</value></data>
+  <data name="10th_Percentile" xml:space="preserve"><value>10th Percentile</value></data>
   <data name="Midpoint" xml:space="preserve"><value>中間点</value></data>
   <data name="Mid_Lerp" xml:space="preserve"><value>中間補間</value></data>
-  <data name="Newest_Point" xml:space="preserve"><value>最新値</value></data>
+  <data name="Newest_Point" xml:space="preserve"><value>Newest Point</value></data>
   <data name="Oldest_Point" xml:space="preserve"><value>最古値</value></data>
   <data name="Count" xml:space="preserve"><value>カウント</value></data>
   <data name="Non_zero_Average" xml:space="preserve"><value>非ゼロ平均</value></data>

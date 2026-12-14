@@ -1,0 +1,20 @@
+IntelPresentMon/AppWinUICpp/Core/UiDiagnostics.cpp
+  h_4a474869a69419 5-6,9,11-12,38-42,51-106,123
+IntelPresentMon/AppWinUICpp/README.ja.md
+  h_4a474869a69419 56
+IntelPresentMon/AppWinUICpp/README.md
+  h_4a474869a69419 119-121
+IntelPresentMon/AppWinUICpp/Tests/CoreTests.cpp
+  h_4a474869a69419 124-173,487
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ad97db41736954c9f3a2aff7d81d2faa44a2a213",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

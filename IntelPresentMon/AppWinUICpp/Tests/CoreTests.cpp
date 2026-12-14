@@ -121,6 +121,56 @@ namespace pmon::ui::tests
             output << text;
         }
 
+        void DiagnosticsPruneOldSessionsOnInitialize()
+        {
+            using namespace std::chrono_literals;
+            auto directory = std::filesystem::temp_directory_path() / ("PresentMonDiagnosticsPruneTest-"
+                + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+            std::filesystem::create_directories(directory);
+            try {
+                const auto baseTime = std::filesystem::file_time_type::clock::now() - 20min;
+                const auto unrelated = directory / "PresentMonUI.log";
+                WriteText(unrelated, "keep\n");
+                for (int index = 1; index <= 12; ++index) {
+                    const auto session = directory / ("PresentMonUI-actions-100-" + std::to_string(index) + ".jsonl");
+                    WriteText(session, "{}\n");
+                    std::filesystem::last_write_time(session, baseTime + std::chrono::minutes(index));
+                    if (index == 1 || index == 2 || index == 12) {
+                        auto previous = session;
+                        previous += ".previous";
+                        WriteText(previous, "{}\n");
+                        std::filesystem::last_write_time(previous, baseTime + std::chrono::minutes(index));
+                    }
+                }
+
+                diagnostics::Initialize(directory.string());
+                const auto currentUtf8 = diagnostics::LogPath();
+                const auto current = std::filesystem::path(std::u8string_view(
+                    reinterpret_cast<const char8_t*>(currentUtf8.data()), currentUtf8.size()));
+                Expect(std::filesystem::exists(current), "Current diagnostics session log must be created.");
+                Expect(std::filesystem::exists(unrelated), "Unrelated log files must not be pruned.");
+
+                for (int index = 1; index <= 3; ++index) {
+                    const auto session = directory / ("PresentMonUI-actions-100-" + std::to_string(index) + ".jsonl");
+                    auto previous = session;
+                    previous += ".previous";
+                    Expect(!std::filesystem::exists(session) && !std::filesystem::exists(previous),
+                        "Old diagnostics sessions and their .previous segments must be pruned.");
+                }
+                for (int index = 4; index <= 12; ++index) {
+                    const auto session = directory / ("PresentMonUI-actions-100-" + std::to_string(index) + ".jsonl");
+                    Expect(std::filesystem::exists(session), "Recent diagnostics sessions must be retained.");
+                }
+                Expect(std::filesystem::exists(directory / "PresentMonUI-actions-100-12.jsonl.previous"),
+                    "Recent session .previous segment must be retained.");
+            }
+            catch (...) {
+                std::filesystem::remove_all(directory);
+                throw;
+            }
+            std::filesystem::remove_all(directory);
+        }
+
         std::filesystem::path PresetDirectory()
         {
             return std::filesystem::path{ __FILE__ }.parent_path().parent_path() / "Assets" / "Presets";
@@ -434,6 +484,7 @@ int RunCoreTests()
     using namespace pmon::ui::tests;
     return RunTest(RetiredEventOwnersRejectLateCallbacks)
         + RunTest(DiagnosticsPreserveExceptionsAndRotate)
+        + RunTest(DiagnosticsPruneOldSessionsOnInitialize)
         + RunTest(PreferenceDefaultsUseMinimumAdapter)
         + RunTest(DeviceNormalizationPreservesSelectionAndClamps)
         + RunTest(SpecificationBuildResolvesRuntimeValuesWithoutMutatingSource)

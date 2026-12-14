@@ -116,8 +116,9 @@ not the original throw stack; retain the matching EXE/PDB and a Windows crash
 dump when the original throw site is needed. The session header identifies the
 executable, compilation time and loaded XAML runtime. Files are separate for
 each process/session so another running instance cannot interleave its events.
-Each file rotates at 2 MiB and retains one `.jsonl.previous` segment. Older
-sessions remain available in the log directory.
+Each file rotates at 2 MiB and retains one `.jsonl.previous` segment. Startup
+prunes older action logs so at most the 10 most recent sessions are kept in the
+log directory.
 
 For investigation, collect the session JSONL and its `.previous` file together
 with `PresentMonUI.log` and Windows Application Error/Windows Error Reporting

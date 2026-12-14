@@ -2,10 +2,14 @@
 // SPDX-License-Identifier: MIT
 #include "UiDiagnostics.h"
 #include <Windows.h>
+#include <algorithm>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <mutex>
-#include <cstdio>
+#include <string_view>
+#include <vector>
 
 namespace pmon::ui::diagnostics
 {
@@ -31,6 +35,11 @@ namespace pmon::ui::diagnostics
             return std::string(reinterpret_cast<const char*>(text.data()), text.size());
         }
 
+        constexpr size_t MaxRetainedSessions = 10;
+        constexpr std::string_view ActionLogPrefix = "PresentMonUI-actions-";
+        constexpr std::string_view ActionLogSuffix = ".jsonl";
+        constexpr std::string_view PreviousLogSuffix = ".jsonl.previous";
+
         std::filesystem::path ModulePath(HMODULE module)
         {
             std::wstring path(32768, L'\0');
@@ -38,6 +47,62 @@ namespace pmon::ui::diagnostics
             if (!size || size == path.size()) return {};
             path.resize(size);
             return path;
+        }
+
+        void PruneOldSessions(const std::filesystem::path& folder, const std::filesystem::path& currentPath) noexcept
+        {
+            if (MaxRetainedSessions <= 1) return;
+            std::error_code ec;
+            std::map<std::string, std::filesystem::file_time_type> sessions;
+            const auto currentName = Utf8(currentPath.filename());
+            for (const auto& entry : std::filesystem::directory_iterator(folder, ec)) {
+                if (ec) break;
+                if (!entry.is_regular_file(ec) || ec) {
+                    ec.clear();
+                    continue;
+                }
+                const auto name = Utf8(entry.path().filename());
+                if (!name.starts_with(ActionLogPrefix)) continue;
+                std::string sessionName;
+                if (name.ends_with(PreviousLogSuffix)) {
+                    sessionName = name.substr(0, name.size() - (PreviousLogSuffix.size() - ActionLogSuffix.size()));
+                }
+                else if (name.ends_with(ActionLogSuffix)) {
+                    sessionName = name;
+                }
+                else {
+                    continue;
+                }
+                if (sessionName == currentName) continue;
+                const auto writeTime = entry.last_write_time(ec);
+                if (ec) {
+                    ec.clear();
+                    continue;
+                }
+                auto inserted = sessions.emplace(sessionName, writeTime);
+                if (!inserted.second && writeTime > inserted.first->second) {
+                    inserted.first->second = writeTime;
+                }
+            }
+
+            const size_t maxPrevious = MaxRetainedSessions - 1;
+            if (sessions.size() <= maxPrevious) return;
+
+            std::vector<std::pair<std::string, std::filesystem::file_time_type>> ordered(sessions.begin(), sessions.end());
+            std::sort(ordered.begin(), ordered.end(), [](const auto& left, const auto& right) {
+                if (left.second != right.second) return left.second > right.second;
+                return left.first > right.first;
+            });
+
+            for (size_t index = maxPrevious; index < ordered.size(); ++index) {
+                const auto sessionPath = folder / ordered[index].first;
+                auto previousPath = sessionPath;
+                previousPath += ".previous";
+                std::filesystem::remove(sessionPath, ec);
+                ec.clear();
+                std::filesystem::remove(previousPath, ec);
+                ec.clear();
+            }
         }
     }
 
@@ -55,6 +120,7 @@ namespace pmon::ui::diagnostics
                     + "-" + std::to_string(GetTickCount64()) + ".jsonl");
                 state.Sequence = 0;
                 state.Bytes = 0;
+                PruneOldSessions(folder, state.Path);
             }
             Record("session.start", {{"executable", Utf8(ModulePath(nullptr))},
                 {"build", __DATE__ " " __TIME__},

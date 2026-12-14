@@ -103,7 +103,6 @@ namespace p2c::infra::util
 		if (createSubdirectories) {
 			CreateSubdir(docPath, capturesSubdirectory);
 			CreateSubdir(docPath, loadoutsSubdirectory);
-			CreateSubdir(docPath, etlSubdirectory);
 		}
 	}
 

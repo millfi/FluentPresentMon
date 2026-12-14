@@ -30,7 +30,6 @@ namespace p2c::infra::util
 
 		static constexpr const wchar_t* loadoutsSubdirectory = L"Loadouts";
 		static constexpr const wchar_t* capturesSubdirectory = L"Captures";
-		static constexpr const wchar_t* etlSubdirectory = L"Etl";
 		static constexpr const wchar_t* logsSubdirectory = L"logs";
 	private:
 		FolderResolver(std::wstring appPathSubdir = {}, std::wstring docPathSubdir = {}, bool createSubdirectories = true);

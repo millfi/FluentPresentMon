@@ -1,0 +1,14 @@
+PresentMon.sln
+  h_4a474869a69419 17-22,184-195,203-205
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "592f1d5b27477586fff28a7a7d2f576ba66e4166",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

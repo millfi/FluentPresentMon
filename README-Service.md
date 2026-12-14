@@ -17,7 +17,7 @@ $sdk = Join-Path (Get-AppxPackage -Name Fluent.PresentMon).InstallLocation "SDK"
 Get-ChildItem -LiteralPath $sdk
 ```
 
-Include `PresentMonAPI.h`, link against `PresentMonAPI2Loader.lib` and deploy `PresentMonAPI2Loader.dll` with your client. The service records the path to its matching `PresentMonAPI2.dll` at startup. The loader uses that path. Clients that load the API directly should use the DLL beside `PresentMonService.exe` in the package root. A separately shipped API DLL may be incompatible with the installed service.
+Include `PresentMonAPI.h`, link against `PresentMonAPI2Loader.lib` and deploy `PresentMonAPI2Loader.dll` with your client. The loader discovers `PresentMonAPI2.dll` from the installed `FluentPresentMonService` registration (`ImagePath`) managed by Windows, falling back to an adjacent DLL when running unpackaged. Clients that load the API directly should use the DLL beside `PresentMonService.exe` in the package root. A separately shipped API DLL may be incompatible with the installed service.
 
 The service runs as LocalSystem and defaults to ETW session `FluentPMService` (Intel used `PMService`). The [standalone console](README-ConsoleApplication.md#trace-sessions) starts its own session.
 

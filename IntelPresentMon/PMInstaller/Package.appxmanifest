@@ -11,7 +11,6 @@
     <DisplayName>Fluent PresentMon</DisplayName>
     <PublisherDisplayName>Fluent PresentMon</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
-    <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
     <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
   </Properties>
   <Resources>

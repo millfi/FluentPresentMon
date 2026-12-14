@@ -7,6 +7,7 @@
     <ClCompile Include="NvFlipTimeTests.cpp" />
     <ClCompile Include="GpuBusySampleWindowTests.cpp" />
     <ClCompile Include="GlobalHotkeyTests.cpp" />
+    <ClCompile Include="MiddlewareDiscoveryTests.cpp" />
     <ClCompile Include="LoggingTests.cpp" />
     <ClCompile Include="OptionalDebugLayerTests.cpp" />
     <ClCompile Include="MetricCapabilitiesTests.cpp" />

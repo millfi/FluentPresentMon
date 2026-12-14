@@ -23,6 +23,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="MiddlewareDiscovery.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Registry.h">
       <Filter>Header Files</Filter>
     </ClInclude>

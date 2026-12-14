@@ -74,11 +74,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
 
 - パッケージ化された LocalSystem サービス（`FluentPresentMonService`）を登録するため、管理者権限が必要です。
 - `Install.ps1` は、既にインストール済みの互換フレームワークを再利用し、不足しているフレームワークを `Dependencies\x64` から展開します。更新時はパッケージ化サービスを停止し、MSIX をインストールした後に `FluentPresentMonService` を起動します。
-- パッケージ ID（`Fluent.PresentMon`）、サービス（`FluentPresentMonService`）、パイプ、サービスの ETW セッション、共有メモリ、レジストリキー、設定（`Documents\FluentPresentMon`）、およびログ（`%LOCALAPPDATA%\FluentPresentMon`）は、上流の Intel PresentMon から分離されています。
+- パッケージ ID（`Fluent.PresentMon`）、サービス（`FluentPresentMonService`）、パイプ、サービスの ETW セッション、共有メモリ、設定（`Documents\FluentPresentMon`）、およびログ（`%LOCALAPPDATA%\FluentPresentMon`）は、上流の Intel PresentMon から分離されています。
+- `PresentMonService` は独自の `HKLM` レジストリキーを作成・書き込みしません。`PresentMonAPI2Loader.dll` は Windows が管理する `FluentPresentMonService` の登録情報（`ImagePath`）から `PresentMonAPI2.dll` を解決するため、MSIX のアンインストール時にレジストリも自動で整理されます。
 - サービスのセッション名は `PMService` から `FluentPMService` に変更しました。コンソール版は Intel 版と同じ `PresentMon` が既定値です。同時に計測する場合は `--session_name` で別々の名前を指定してください。同名のセッションを停止すると、もう一方の計測が中断されることがあります。
 - [SDK](../../README-Service.md#getting-started) はパッケージ内の `SDK` ディレクトリに必ず含まれます。
-- AppData およびレジストリの書き込み仮想化は無効化されているため、ユーザー設定やキャプチャデータはアンインストール後も保持されます。
-- アプリを削除するには、Windows の「設定」を使用するか、`Get-AppxPackage Fluent.PresentMon | Remove-AppxPackage` を実行してください。
+- ファイルシステムの書き込み仮想化は無効化されているため、ユーザー設定（`Documents\FluentPresentMon`）やログ（`%LOCALAPPDATA%\FluentPresentMon`）はアンインストール後も保持されます。
+- アプリを削除するには、Windows の「設定」を使用するか、`Get-AppxPackage Fluent.PresentMon | Remove-AppxPackage` を実行してください。共有フレームワーク（`Microsoft.WindowsAppRuntime.2`、`Microsoft.VCLibs.140.00.UWPDesktop`）および手動で信頼登録した自己署名開発証明書はアンインストール後も残ります。
 
 ## 検証
 

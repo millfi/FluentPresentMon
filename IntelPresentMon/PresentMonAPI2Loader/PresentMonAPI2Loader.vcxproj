@@ -111,6 +111,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Loader.h" />
+    <ClInclude Include="MiddlewareDiscovery.h" />
     <ClInclude Include="Registry.h" />
     <ClInclude Include="resource.h" />
   </ItemGroup>

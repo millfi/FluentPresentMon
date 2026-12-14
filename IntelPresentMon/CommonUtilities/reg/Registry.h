@@ -103,7 +103,9 @@ namespace pmon::util::reg
 			bool Exists() const
 			{
 				if (!parent_.key_.IsValid()) {
-					pmlog_warn(ReportException("Attempting to check validity of value whose key is not open"));
+					if (!parent_.readOnly_) {
+						pmlog_warn(ReportException("Attempting to check validity of value whose key is not open"));
+					}
 					return false;
 				}
 				for (auto& v : parent_.key_.EnumValues()) {
@@ -154,7 +156,8 @@ namespace pmon::util::reg
 		Registry(HKEY hive, std::wstring keyPath, bool readOnly) noexcept
 			:
 			hive_{ hive },
-			keyPath_{ keyPath }
+			keyPath_{ keyPath },
+			readOnly_{ readOnly }
 		{
 			// opening existing key
 			try {
@@ -163,6 +166,9 @@ namespace pmon::util::reg
 			}
 			catch (const winreg::RegException& e) {
 				if (e.code().value() == 2) {
+					if (readOnly) {
+						return;
+					}
 					pmlog_warn(std::format("Registry key [{}] does not exist, creating...", str::ToNarrow(keyPath)));
 					// note the lack of return here, allowing us to continue on to the creation routine below
 				}
@@ -186,6 +192,7 @@ namespace pmon::util::reg
 	private:
 		HKEY hive_;
 		std::wstring keyPath_;
+		bool readOnly_ = false;
 		winreg::RegKey key_;
 	};
 

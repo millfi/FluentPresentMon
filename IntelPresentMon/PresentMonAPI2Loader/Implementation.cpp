@@ -11,6 +11,7 @@
 #include <type_traits>
 #include <optional>
 #include <mutex>
+#include "MiddlewareDiscovery.h"
 #include "Registry.h"
 #include "Loader.h"
 
@@ -78,6 +79,21 @@ std::optional<PM_STATUS> middlewareLoadResult_;
 // this is a special cache for lazy load check to avoid checking optional empty + value
 bool middlewareLoadedSuccessfully_ = false;
 
+std::optional<std::filesystem::path> DiscoverMiddlewareDllPath_()
+{
+	// 1. Optional manual developer override (read-only; never creates the key)
+	Reg::SetReadonly(true);
+	if (auto manualPath = Reg::Get().middlewarePath.AsOptional(); manualPath && !manualPath->empty()) {
+		return std::filesystem::path{ *manualPath };
+	}
+	// 2. Primary MSIX path: Windows-managed service ImagePath under CurrentControlSet\Services
+	if (auto servicePath = pmon::loader::DiscoverMiddlewarePathFromServiceRegistry(pmon::gid::serviceRegistryPath)) {
+		return servicePath;
+	}
+	// 3. Fallback for unpackaged/portable builds: PresentMonAPI2.dll beside the executable
+	return pmon::loader::DiscoverAdjacentMiddlewarePath();
+}
+
 
 // loader-internal implementation functions
 // inner impl of method for deriving the mangled name of a cpp-linkage function and loading it
@@ -130,14 +146,16 @@ PRESENTMON_API2_EXPORT PM_STATUS LoadLibrary_(bool versionOnly = false)
 	try {
 		// load module if not already done
 		if (!hMod_) {
-			// get path to middleware dll from the registry if not already overridden
-			if (middlewareDllPath_.empty()) {
-				// discover the full path of the middleware dll using registry
-				Reg::SetReadonly();
-				middlewareDllPath_ = Reg::Get().middlewarePath;
+			if (!middlewareDllPath_.empty()) {
+				hMod_ = LoadLibraryA(middlewareDllPath_.c_str());
 			}
-			// attempt to load the dll
-			hMod_ = LoadLibraryA(middlewareDllPath_.c_str());
+			else {
+				const auto discoveredPath = DiscoverMiddlewareDllPath_();
+				if (!discoveredPath) {
+					throw LoaderExcept_(PM_STATUS_MIDDLEWARE_MISSING_PATH, "Middleware Loader could not locate DLL");
+				}
+				hMod_ = LoadLibraryW(discoveredPath->c_str());
+			}
 			if (!hMod_) {
 				throw LoaderExcept_(PM_STATUS_NONEXISTENT_FILE_PATH, "Middleware Loader could not find DLL");
 			}

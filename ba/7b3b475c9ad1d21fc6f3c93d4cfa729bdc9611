@@ -1,0 +1,62 @@
+BUILDING.ja.md
+  h_4a474869a69419 17,76
+BUILDING.md
+  h_4a474869a69419 17,77
+ETLTrimmer/ETLTrimmer.vcxproj
+  h_4a474869a69419 24,30
+IntelPresentMon/CommonUtilities/CommonUtilities.vcxproj
+  h_4a474869a69419 221,227,234,240
+IntelPresentMon/ControlLib/ControlLib.vcxproj
+  h_4a474869a69419 24,31
+IntelPresentMon/Core/Core.vcxproj
+  h_4a474869a69419 185,192
+IntelPresentMon/Interprocess/Interprocess.vcxproj
+  h_4a474869a69419 86,92
+IntelPresentMon/KernelProcess/KernelProcess.vcxproj
+  h_4a474869a69419 24,30
+IntelPresentMon/PresentMonAPI2/PresentMonAPI2.vcxproj
+  h_4a474869a69419 24,30
+IntelPresentMon/PresentMonAPI2Loader/PresentMonAPI2Loader.vcxproj
+  h_4a474869a69419 24,30
+IntelPresentMon/PresentMonAPI2Tests/PresentMonAPI2Tests.vcxproj
+  h_4a474869a69419 25,32
+IntelPresentMon/PresentMonAPIWrapper/PresentMonAPIWrapper.vcxproj
+  h_4a474869a69419 55,61
+IntelPresentMon/PresentMonAPIWrapperCommon/PresentMonAPIWrapperCommon.vcxproj
+  h_4a474869a69419 41,47
+IntelPresentMon/PresentMonMiddleware/PresentMonMiddleware.vcxproj
+  h_4a474869a69419 66,72
+IntelPresentMon/PresentMonService/PresentMonService.vcxproj
+  h_4a474869a69419 24,31
+IntelPresentMon/SampleClient/SampleClient.vcxproj
+  h_4a474869a69419 24,31
+IntelPresentMon/UnitTests/UnitTests.vcxproj
+  h_4a474869a69419 26,33
+IntelPresentMon/Versioning/Versioning.vcxproj
+  h_4a474869a69419 44,50,56,63
+PresentData/PresentData.vcxproj
+  h_4a474869a69419 49,56,63,71,79,85,92,99
+PresentMon/PresentMon.vcxproj
+  h_4a474869a69419 46
+Provider/Provider.vcxproj
+  h_4a474869a69419 32,39,47,54
+Reflector/Reflector.vcxproj
+  h_4a474869a69419 24,31
+Tests/PresentMonTests.vcxproj
+  h_4a474869a69419 49,55,61,68,75,81,87,94
+Tools/etw_list/etw_list.vcxproj
+  h_4a474869a69419 32,38,45,51
+Tools/pm_convert_csv/pm_convert_csv.vcxproj
+  h_4a474869a69419 32,38,45,51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ba7b3b475c9ad1d21fc6f3c93d4cfa729bdc9611",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

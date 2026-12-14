@@ -1,0 +1,14 @@
+IntelPresentMon/Core/source/infra/LogSetup.cpp
+  h_4a474869a69419 69-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "990b614e5cf32293a0b6afc07c52b4df16f72c51",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

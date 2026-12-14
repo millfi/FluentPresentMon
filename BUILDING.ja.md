@@ -90,7 +90,7 @@ UI のみを反復的にビルドするには：
 > .\Tools\build-ui-cpp.ps1 -Configuration Debug
 ```
 
-`build-ui-cpp.ps1` に `-RunTests` を渡すと、ネイティブコアおよびプロトコルチェック、バックドロップ・スモーク、およびシェル・スモークが実行されます。`KernelProcess.vcxproj` を直接ビルドする場合、`/p:SkipNativeGuiBuild=true` を指定すると WinUI ビルドの依存関係がスキップされます。これは、UI 出力が既にステージングされている場合や、ヘッドレスコマンドをテストする場合にのみ使用してください。`Release-EDSS` は Release 版 WinUI ペイロードを使用します。
+`build-ui-cpp.ps1` に `-RunTests` を渡すと、ネイティブコアおよびプロトコルチェック、バックドロップ・スモーク、およびシェル・スモークが実行されます。`KernelProcess.vcxproj` を直接ビルドする場合、`/p:SkipNativeGuiBuild=true` を指定すると WinUI ビルドの依存関係がスキップされます。これは、UI 出力が既にステージングされている場合や、ヘッドレスコマンドをテストする場合にのみ使用してください。
 
 ## MSIX のインストールと実行
 

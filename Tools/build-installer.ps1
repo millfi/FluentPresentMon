@@ -249,7 +249,7 @@ try {
         Invoke-Checked winapp @('package', $layout, '--output', $package, '--skip-pri', '--cert', $resolvedCert, '--cert-password', $CertPassword)
     }
 
-    foreach ($name in @('Install.ps1', 'README.md')) {
+    foreach ($name in @('Install.ps1', 'README.md', 'README.ja.md')) {
         Copy-Item -LiteralPath (Join-Path $installerDir $name) -Destination $output
     }
 

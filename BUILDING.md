@@ -91,7 +91,7 @@ To iterate on the UI alone:
 > .\Tools\build-ui-cpp.ps1 -Configuration Debug
 ```
 
-Pass `-RunTests` to `build-ui-cpp.ps1` to run native core and protocol checks, backdrop smoke, and shell smoke checks. When directly building `KernelProcess.vcxproj`, `/p:SkipNativeGuiBuild=true` skips its WinUI build dependency. Use this only when the UI output is already staged or when testing headless commands. `Release-EDSS` uses the Release WinUI payload.
+Pass `-RunTests` to `build-ui-cpp.ps1` to run native core and protocol checks, backdrop smoke, and shell smoke checks. When directly building `KernelProcess.vcxproj`, `/p:SkipNativeGuiBuild=true` skips its WinUI build dependency. Use this only when the UI output is already staged or when testing headless commands.
 
 ## Install and run the MSIX
 

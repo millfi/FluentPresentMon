@@ -2,8 +2,6 @@
 
 PresentMon testing is primarily done by having a specific PresentMon build analyze a collection of ETW logs and ensuring its output matches the expected result.  The PresentMonTests application will add a test for every matching `test_case_<number>.etl`/.csv pair it finds under a specified root directory.
 
-`Tools\run_tests.cmd` will build all configurations of PresentMon, and use PresentMonTests to validate the x86 and x64 builds using the contents of the Tests\Gold directory.
-
 The usual automated path mirrors Visual Studio Test Explorer: `vstest.console` on `PresentMonAPI2Tests` and `PresentMonUnitTests`, plus the `PresentMonTests` gtest executable against Debug x64 outputs under `build\Debug\`.
 
 

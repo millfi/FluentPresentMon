@@ -63,11 +63,18 @@ namespace pmon::util::log
 			// make the formatter
 			const auto pFormatter = std::make_shared<TextFormatter>();
 			// attach drivers
-			// TODO: test if cwd is writeable, if not write to some other location (temp?)
 			if (!enableDiagnostics) {
 				pChannel->AttachComponent(std::make_shared<MsvcDebugDriver>(pFormatter), "drv:dbg");
 			}
-			const auto pFileStrategy = std::make_shared<SimpleFileStrategy>("pm-early-log.txt");
+			std::error_code ec;
+			auto earlyLogPath = std::filesystem::temp_directory_path(ec);
+			if (ec || earlyLogPath.empty()) {
+				earlyLogPath = "pm-early-log.txt";
+			}
+			else {
+				earlyLogPath /= "FluentPresentMon-early-log.txt";
+			}
+			const auto pFileStrategy = std::make_shared<SimpleFileStrategy>(std::move(earlyLogPath));
 			pChannel->AttachComponent(std::make_shared<BasicFileDriver>(pFormatter, pFileStrategy), "drv:file");
 
 			return pChannel;

@@ -1,0 +1,22 @@
+IntelPresentMon/AppWinUICpp/Views/LoadoutView.cpp
+  s_09bba9591bdf61::t_76ecfe899ef59e 257,261,265-266
+IntelPresentMon/AppWinUICpp/Strings/ja-JP/Resources.resw
+  s_09bba9591bdf61::t_76ecfe899ef59e 213,217,222,230,271,285-286,308-314,317
+  s_09bba9591bdf61::t_a52479720e659b 163
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "396ed026d50f82e5c0ecc28a75702d9881fe11c1",
+  "prompts": {},
+  "sessions": {
+    "s_09bba9591bdf61": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a273a8-3427-7563-94f8-521d432a07e0",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+Tools/build-capture-app.ps1
+  h_4a474869a69419 7,18-20,80-95
+Tools/build-installer.ps1
+  h_4a474869a69419 101-102,105-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0730cb18562eff73744c51e0d6f802de1325e9c1",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

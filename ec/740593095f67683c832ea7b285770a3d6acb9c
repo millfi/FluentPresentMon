@@ -1,0 +1,16 @@
+BUILDING.ja.md
+  h_4a474869a69419 21,23-26,28,30-31,33,35
+BUILDING.md
+  h_4a474869a69419 21,23-26,28,30-31,33,35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ec740593095f67683c832ea7b285770a3d6acb9c",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

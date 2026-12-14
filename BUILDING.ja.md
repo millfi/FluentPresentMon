@@ -14,7 +14,7 @@
 
 ### PresentData またはコンソール版だけをビルドする場合
 
-`PresentData\PresentData.vcxproj` と `PresentMon\ConsoleApplication.sln` は、どちらも CommonUtilities をビルドします。vcpkg の MSBuild 統合を有効にし、リポジトリの `vcpkg.json` にある Boost、cereal などの依存関係を `x64-windows-static` 用に復元してください。`/p:PlatformToolset=v145` を指定し、x64 の Release または Debug でビルドします。WinUI の復元、テストデータ、パッケージ作成ツール、署名は省略できます。
+`PresentData\PresentData.vcxproj` と `PresentMon\ConsoleApplication.sln` は、どちらも CommonUtilities をビルドします。vcpkg の MSBuild 統合を有効にし、リポジトリの `vcpkg.json` にある Boost、cereal などの依存関係を `x64-windows-static` 用に復元してください。x64 の Release または Debug でビルドします。WinUI の復元、テストデータ、パッケージ作成ツール、署名は省略できます。
 
 ## ソース依存関係のインストール
 
@@ -73,7 +73,7 @@ PresentBench と、生成された control-pipe、shared-memory、ETW、UI-mutex
 
 インストーラーは、他の MSIX アプリと共有されている Microsoft 署名済みの Windows App SDK および VCLibs フレームワークパッケージを使用します。DirectML と ONNX Runtime は PresentMon パッケージには含まれず、Microsoft の標準フレームワークに残ります。`Dependencies\x64` には、オフラインインストール用のオリジナルの署名済み依存関係が用意されています。
 
-ネイティブソリューションプロジェクトを直接ビルドする場合は、`/p:PlatformToolset=v145` を指定し、vcpkg MSBuild 統合を設定してください。`Reflector` はチェックイン済みのリフレクションヘッダー用のネイティブリフレッシュツールです。MSIX 配布のビルドには `Tools\build-installer.ps1` を使用してください。
+ネイティブソリューションプロジェクトを直接ビルドする場合は、vcpkg MSBuild 統合を設定してください。`Reflector` はチェックイン済みのリフレクションヘッダー用のネイティブリフレッシュツールです。MSIX 配布のビルドには `Tools\build-installer.ps1` を使用してください。
 
 まず `bootstrap.ps1` を使用してネイティブ WinUI プロジェクトを復元してください。通常の UI ビルドは、`build\Debug\ui` または `build\Release\ui` 配下でパッケージ化されていない自己完結型のままとなります。開発用の完全な `ui` ディレクトリは、`PresentMon.exe` の隣に配置しておく必要があります。MSIX ビルドでは `/p:PresentMonMsix=true` を使用し、個別の中間ファイルと `build\Release\msix-ui` を利用します。これらのバイナリにはパッケージ登録と宣言済みのフレームワークが必要です。どちらのデプロイにおいても .NET は不要です。オーバーレイシェーダー、プリセット、およびブロックリストは `KernelProcess` によってステージングされます。
 

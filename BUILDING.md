@@ -14,7 +14,7 @@
 
 ### Building only PresentData or the console
 
-Both `PresentData\PresentData.vcxproj` and `PresentMon\ConsoleApplication.sln` build CommonUtilities. Enable vcpkg MSBuild integration and restore the repository manifest (`vcpkg.json`) for `x64-windows-static`, including Boost and cereal. Build Release or Debug for x64 with `/p:PlatformToolset=v145`. You can skip WinUI restore, test data, packaging tools and signing for these targets.
+Both `PresentData\PresentData.vcxproj` and `PresentMon\ConsoleApplication.sln` build CommonUtilities. Enable vcpkg MSBuild integration and restore the repository manifest (`vcpkg.json`) for `x64-windows-static`, including Boost and cereal. Build Release or Debug for x64. You can skip WinUI restore, test data, packaging tools and signing for these targets.
 
 ## Install Source Dependencies
 
@@ -74,7 +74,7 @@ The helper builds the capture application, console and SDK loader, then builds a
 
 The installer uses Microsoft-signed Windows App SDK and VCLibs framework packages shared with other MSIX apps. DirectML and ONNX Runtime are not in the PresentMon package; they remain in Microsoft's standard framework. `Dependencies\x64` provides the original signed dependencies for offline installation.
 
-When building native solution projects directly, pass `/p:PlatformToolset=v145` and configure vcpkg MSBuild integration. `Reflector` is a native refresh tool for the checked-in reflection header. Use `Tools\build-installer.ps1` for the MSIX distribution.
+When building native solution projects directly, configure vcpkg MSBuild integration. `Reflector` is a native refresh tool for the checked-in reflection header. Use `Tools\build-installer.ps1` for the MSIX distribution.
 
 Restore the native WinUI project first with `bootstrap.ps1`. Normal UI builds remain unpackaged and self-contained under `build\Debug\ui` or `build\Release\ui`. The complete development `ui` directory must stay next to `PresentMon.exe`. MSIX builds use `/p:PresentMonMsix=true`, separate intermediates and `build\Release\msix-ui`; these binaries require package registration and the declared frameworks. Neither deployment requires .NET. Overlay shaders, presets and blocklists are staged by `KernelProcess`.
 

@@ -1,0 +1,26 @@
+BUILDING.ja.md
+  h_4a474869a69419 96
+BUILDING.md
+  h_4a474869a69419 97
+IntelPresentMon/PMInstaller/README.ja.md
+  h_4a474869a69419 57,81-88
+IntelPresentMon/PMInstaller/README.md
+  h_4a474869a69419 57,81-88
+IntelPresentMon/PMInstaller/Uninstall.ps1
+  h_4a474869a69419 1-85
+PresentMon.sln
+  h_4a474869a69419 10,12
+Tools/build-installer.ps1
+  h_4a474869a69419 254,273
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ba6f2a2ffb89244e2206b9316338ae1778779c07",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

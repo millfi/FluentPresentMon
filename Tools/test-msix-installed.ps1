@@ -29,7 +29,7 @@ $upstream = Get-CimInstance Win32_Service -Filter "Name='PresentMonSharedService
 New-Item -ItemType Directory -Path $ReportDirectory -Force | Out-Null
 $before = [ordered]@{ Package = $package[0].PackageFullName; Service = $service.Name;
     ServiceProcessId = $service.ProcessId; UpstreamServiceProcessId = if ($upstream) { $upstream.ProcessId } else { $null } }
-& "$PSScriptRoot/test-ui-cpp-overlay.ps1" -Configuration Release -UseInstalledService `
+& "$PSScriptRoot/test-ui-cpp.ps1" -Suite Overlay -Configuration Release -UseInstalledService `
     -KernelExecutable (Join-Path $root 'PresentMon.exe') -ApiDll (Join-Path $root 'PresentMonAPI2.dll') `
     -ReportDirectory $ReportDirectory
 if ($LASTEXITCODE -ne 0) { throw 'Installed overlay smoke failed.' }

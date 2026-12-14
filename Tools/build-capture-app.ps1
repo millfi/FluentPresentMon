@@ -138,7 +138,8 @@ try {
         $overlaySmokeHost = Join-Path $repoRoot "build\$nativeConfiguration\ui-tests\PresentMonUI.OverlaySmokeHost.exe"
         $overlaySmokeReports = Join-Path $repoRoot "build\$nativeConfiguration\ui-overlay-smoke"
         Invoke-Checked $msbuild (@($overlaySmokeProject) + $nativeArguments)
-        Invoke-CheckedScript -Script (Join-Path $repoRoot 'Tools\test-ui-cpp-overlay.ps1') -Parameters @{
+        Invoke-CheckedScript -Script (Join-Path $repoRoot 'Tools\test-ui-cpp.ps1') -Parameters @{
+            Suite = 'Overlay'
             Configuration = $nativeConfiguration
             HostExecutable = $overlaySmokeHost
             PresenterExecutable = Join-Path $repoRoot 'Tools\PresentBench.exe'

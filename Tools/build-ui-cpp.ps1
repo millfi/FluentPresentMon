@@ -84,12 +84,15 @@ try {
             Invoke-Checked $msbuild (@($testProject) + $arguments)
             Invoke-Checked $msbuild (@($shellSmokeProject) + $arguments)
             Invoke-Checked $coreTestExecutable @()
-            Invoke-CheckedScript -Script (Join-Path $repoRoot 'Tools\test-ui-cpp-smoke-validator.ps1')
-            Invoke-CheckedScript -Script (Join-Path $repoRoot 'Tools\test-ui-cpp-smoke.ps1') -Parameters @{
-                Executable = $uiExecutable
+            Invoke-CheckedScript -Script (Join-Path $repoRoot 'Tools\test-ui-cpp.ps1') -Parameters @{
+                Suite = 'Backdrop'
+                Configuration = $Configuration
+                UiExecutable = $uiExecutable
                 ReportDirectory = $backdropReportDirectory
             }
-            Invoke-CheckedScript -Script (Join-Path $repoRoot 'Tools\test-ui-cpp-shell.ps1') -Parameters @{
+            Invoke-CheckedScript -Script (Join-Path $repoRoot 'Tools\test-ui-cpp.ps1') -Parameters @{
+                Suite = 'Shell'
+                Configuration = $Configuration
                 HostExecutable = $shellSmokeExecutable
                 UiExecutable = $uiExecutable
                 ReportDirectory = $shellReportDirectory

@@ -1,0 +1,18 @@
+BUILDING.ja.md
+  h_4a474869a69419 93
+BUILDING.md
+  h_4a474869a69419 94
+Tools/build-installer.ps1
+  h_4a474869a69419 252
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fdb77cc5f7c85f40946cc84c33a1dfeb11bd542d",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

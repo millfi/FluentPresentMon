@@ -1,0 +1,48 @@
+IntelPresentMon/AppWinUICpp/README.md
+  s_770a5df99923b0::t_3c445a22df9f6c 85-89
+IntelPresentMon/AppWinUICpp/Services/AppSession.cpp
+  s_770a5df99923b0::t_3c445a22df9f6c 92-97,185,391,394,435,783
+IntelPresentMon/AppWinUICpp/Views/FormControls.cpp
+  s_ef6d17f16c2fde::t_2aefd2be591eec 137,186
+IntelPresentMon/AppWinUICpp/Strings/ja-JP/Resources.resw
+  s_770a5df99923b0::t_3c445a22df9f6c 63
+IntelPresentMon/AppWinUICpp/MainWindow.xaml.cpp
+  s_ef6d17f16c2fde::t_09a0c28301a0f9 78-89,242,338-339,388,398-400,1025
+  s_ef6d17f16c2fde::t_2e19244c8b89e4 71-77,190-192,196-200,206,210-215,396,1046-1048,1059
+  s_ef6d17f16c2fde::t_a134162d30ea67 201-202,207-209
+  s_770a5df99923b0::t_3c445a22df9f6c 111,216,297-301,578
+  s_ef6d17f16c2fde::t_058fc7344d0160 193-195,203-205
+  s_ef6d17f16c2fde::t_46018593c7076c 217
+  s_ef6d17f16c2fde::t_2cc30af85a309b 1022-1023,1028,1044-1045
+IntelPresentMon/AppWinUICpp/README.ja.md
+  s_770a5df99923b0::t_3c445a22df9f6c 42-44
+IntelPresentMon/AppWinUICpp/Strings/en-US/Resources.resw
+  s_770a5df99923b0::t_3c445a22df9f6c 62
+IntelPresentMon/AppWinUICpp/Tests/ShellSmokeHost.cpp
+  s_ef6d17f16c2fde::t_058fc7344d0160 14,315-316
+  s_770a5df99923b0::t_5f8e9300dc3198 100-102,251-258,275,318-320,323,374-379
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d86243130a8e804b9d841612306b5897cd4251c6",
+  "prompts": {},
+  "sessions": {
+    "s_770a5df99923b0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26fdd-2013-7653-b66e-9cb8d98065c0",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "millfi <millfi@outlook.jp>"
+    },
+    "s_ef6d17f16c2fde": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27336-2cfb-76c0-bf03-0bfbbe55d5bf",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

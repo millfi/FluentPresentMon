@@ -42,7 +42,6 @@
   <data name="Draw" xml:space="preserve"><value>Draw</value></data>
   <data name="PresentMon" xml:space="preserve"><value>PresentMon</value></data>
   <data name="PresentMon_loadout" xml:space="preserve"><value>PresentMon loadout</value></data>
-  <data name="Toggle_ETL_logging" xml:space="preserve"><value>Toggle ETL logging</value></data>
   <data name="Unable_to_finish_shutdown" xml:space="preserve"><value>Unable to finish shutdown</value></data>
   <data name="Application" xml:space="preserve"><value>Application</value></data>
   <data name="Build" xml:space="preserve"><value>Build</value></data>
@@ -60,7 +59,7 @@
   <data name="Control_where_the_overlay_appears_and_how_it_looks_" xml:space="preserve"><value>Control where the overlay appears and how it looks.</value></data>
   <data name="Configure_sampling__timing__and_device_selection_" xml:space="preserve"><value>Configure sampling, timing, and device selection.</value></data>
   <data name="Choose_how_performance_data_is_recorded_" xml:space="preserve"><value>Choose how performance data is recorded.</value></data>
-  <data name="Access_diagnostic_logs_and_tracing_options_" xml:space="preserve"><value>Access diagnostic logs and tracing options.</value></data>
+  <data name="Access_diagnostic_logs_" xml:space="preserve"><value>Access diagnostic logs.</value></data>
   <data name="Manage_shortcuts__targeting__and_application_preferences_" xml:space="preserve"><value>Manage shortcuts, targeting, and application preferences.</value></data>
   <data name="Application__service__and_build_information_" xml:space="preserve"><value>Application, service, and build information.</value></data>
 
@@ -199,18 +198,6 @@
   <data name="Capture_folder" xml:space="preserve"><value>Capture folder</value></data>
   <data name="Open_the_folder_containing_captured_metric_data_and_summary_statistics_" xml:space="preserve"><value>Open the folder containing captured metric data and summary statistics.</value></data>
   <data name="Open_in_Explorer" xml:space="preserve"><value>Open in Explorer</value></data>
-  <data name="ETL_capture_is_currently_disabled" xml:space="preserve"><value>ETL capture is currently disabled</value></data>
-  <data name="Raw_ETL_recording_and_its_shortcut_are_unavailable_in_this_version__Existing_trace_files_remain_accessible_" xml:space="preserve"><value>Raw ETL recording and its shortcut are unavailable in this version. Existing trace files remain accessible.</value></data>
-  <data name="Unavailable" xml:space="preserve"><value>Unavailable</value></data>
-  <data name="ETL_capture_hotkey_is_unavailable" xml:space="preserve"><value>ETL capture hotkey is unavailable</value></data>
-  <data name="ETL_capture_hotkey" xml:space="preserve"><value>ETL capture hotkey</value></data>
-  <data name="Keyboard_shortcut_for_starting_or_finishing_an_ETL_trace_" xml:space="preserve"><value>Keyboard shortcut for starting or finishing an ETL trace.</value></data>
-  <data name="ETL_disabled" xml:space="preserve"><value>ETL disabled</value></data>
-  <data name="ETL_capture_is_disabled" xml:space="preserve"><value>ETL capture is disabled</value></data>
-  <data name="Capture_ETL" xml:space="preserve"><value>Capture ETL</value></data>
-  <data name="Raw_ETL_capture_is_currently_disabled_" xml:space="preserve"><value>Raw ETL capture is currently disabled.</value></data>
-  <data name="ETL_folder" xml:space="preserve"><value>ETL folder</value></data>
-  <data name="Open_the_folder_containing_captured__etl_trace_files_" xml:space="preserve"><value>Open the folder containing captured .etl trace files.</value></data>
   <data name="Application_logs" xml:space="preserve"><value>Application logs</value></data>
   <data name="Open_the_folder_containing_PresentMon_diagnostic_logs_" xml:space="preserve"><value>Open the folder containing PresentMon diagnostic logs.</value></data>
   <data name="Keyboard_shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
@@ -323,7 +310,6 @@
   <data name="Not_connected__Start_PresentMon_exe_to_enable_tracking_and_capture_" xml:space="preserve"><value>Not connected. Start PresentMon.exe to enable tracking and capture.</value></data>
   <data name="Unable_to_connect_to_PresentMon" xml:space="preserve"><value>Unable to connect to PresentMon</value></data>
   <data name="PresentMon_disconnected" xml:space="preserve"><value>PresentMon disconnected</value></data>
-  <data name="ETL_capture_is_currently_disabled_" xml:space="preserve"><value>ETL capture is currently disabled.</value></data>
   <data name="The_overlay_stopped_unexpectedly_" xml:space="preserve"><value>The overlay stopped unexpectedly.</value></data>
   <data name="Selected_process_has_already_exited_" xml:space="preserve"><value>Selected process has already exited.</value></data>
   <data name="Failed_to_initialize_PresentMon_API__Ensure_PresentMon_Service_is_running_" xml:space="preserve"><value>Failed to initialize PresentMon API. Ensure PresentMon Service is running.</value></data>

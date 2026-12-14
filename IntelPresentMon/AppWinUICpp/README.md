@@ -82,8 +82,11 @@ Existing `preferences.json` and `Loadouts/custom-auto.json` formats and their
 supported migrations are preserved. Unknown JSON fields survive round trips.
 Writes retain the prior valid backup; a corrupt original is saved for recovery
 before replacement. Built-in presets remain read-only, and opening the loadout
-editor selects the custom preset. ETL recording remains disabled. Theme choice
-applies to the current UI session.
+editor selects the custom preset. Theme choice applies to the current UI session.
+
+The Logging page opens the application log folder. This fork omits Intel PresentMon’s
+unavailable ETL recording controls. Existing ETL shortcut settings are retained
+for compatibility without registering a global shortcut.
 
 The capture application uses the installed `FluentPresentMonService`. The UI displays the capture directory selected by the kernel.
 

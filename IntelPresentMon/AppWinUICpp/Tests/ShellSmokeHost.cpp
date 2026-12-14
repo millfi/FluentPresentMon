@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
+#include <fstream>
 #include <functional>
 #include <iostream>
 #include <span>
@@ -95,6 +96,9 @@ namespace pmon::ui::tests
                 }
                 if (error_) {
                     std::rethrow_exception(error_);
+                }
+                if (etlHotkeyBound_) {
+                    throw std::runtime_error("The UI registered a legacy ETL shortcut.");
                 }
             }
 
@@ -244,6 +248,14 @@ namespace pmon::ui::tests
                         request.Payload.RequireEnd();
                         Reply(request.Header, WriteIntrospection);
                     }
+                    else if (request.Header.Identifier == "BindHotkey") {
+                        request.Payload.UInt32();
+                        request.Payload.List<uint32_t>([&request] { return request.Payload.UInt32(); }, 4);
+                        if (request.Payload.Int32() == (int)core::HotkeyAction::ToggleEtlLogging) {
+                            etlHotkeyBound_ = true;
+                        }
+                        Reply(request.Header);
+                    }
                     else if (request.Header.Identifier == "ProbeGpuBusy") {
                         Reply(request.Header, [](CerealWriter& writer) {
                             writer.UInt64(0);
@@ -260,6 +272,7 @@ namespace pmon::ui::tests
             HANDLE eventPipe_ = INVALID_HANDLE_VALUE;
             std::thread worker_;
             std::exception_ptr error_;
+            bool etlHotkeyBound_ = false;
             std::vector<std::vector<uint8_t>> bodies_;
             std::atomic_bool stopping_{ false };
         };
@@ -299,10 +312,15 @@ namespace pmon::ui::tests
             throw std::runtime_error("Native UI executable is missing.");
         }
         std::filesystem::create_directories(dataDirectory);
+        // Exercise switching to Japanese after WinUI has loaded English resources.
+        std::ofstream(dataDirectory / "ui-settings.json") << R"({"language":"en-US"})";
         core::ConfigurationStore store(dataDirectory, uiExecutable.parent_path().parent_path() / "Presets");
-        if (!std::filesystem::exists(store.PreferencesPath())) {
+        const bool seedPreferences = !std::filesystem::exists(store.PreferencesPath());
+        const core::HotkeyCombination legacyShortcut{ 49, { 2, 4 } };
+        if (seedPreferences) {
             auto preferences = store.LoadPreferences({});
             preferences.Preferences.SelectedPreset = core::Preset::Custom;
+            preferences.HotkeyBindings.at("ToggleEtlLogging").Combination = legacyShortcut;
             store.SavePreferences(preferences);
         }
         if (!std::filesystem::exists(store.CustomPath())) {
@@ -353,6 +371,12 @@ namespace pmon::ui::tests
             throw std::runtime_error("Native shell smoke reported failure.");
         }
         VerifyOutput(report, dataDirectory);
+        if (seedPreferences) {
+            const auto saved = store.LoadPreferences({}).HotkeyBindings.at("ToggleEtlLogging").Combination;
+            if (!saved || !saved->Matches(&legacyShortcut)) {
+                throw std::runtime_error("The UI did not preserve the legacy ETL shortcut.");
+            }
+        }
         return 0;
     }
 }

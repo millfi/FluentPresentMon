@@ -292,27 +292,6 @@ namespace pmon::ui::views
 
     void SettingsView::BuildLogging()
     {
-        auto notice = InfoBar{};
-        notice.IsOpen(true);
-        notice.IsClosable(false);
-        notice.Severity(InfoBarSeverity::Informational);
-        notice.Title(H("ETL capture is currently disabled"));
-        notice.Message(H("Raw ETL recording and its shortcut are unavailable in this version. Existing trace files remain accessible."));
-        layout_.Children().Append(notice);
-        auto hotkey = Button{};
-        hotkey.Content(box_value(H("Unavailable")));
-        hotkey.IsEnabled(false);
-        hotkey.HorizontalAlignment(HorizontalAlignment::Left);
-        FormControls::Identify(hotkey, "EtlCaptureHotkeyDisabled", "ETL capture hotkey is unavailable");
-        layout_.Children().Append(FormControls::Row("ETL capture hotkey", "Keyboard shortcut for starting or finishing an ETL trace.", hotkey));
-        auto capture = Button{};
-        capture.Content(box_value(H("ETL disabled")));
-        capture.IsEnabled(false);
-        capture.HorizontalAlignment(HorizontalAlignment::Left);
-        FormControls::Identify(capture, "EtlCaptureDisabled", "ETL capture is disabled");
-        layout_.Children().Append(FormControls::Row("Capture ETL", "Raw ETL capture is currently disabled.", capture));
-        layout_.Children().Append(FormControls::Row("ETL folder", "Open the folder containing captured .etl trace files.",
-            FormControls::AsyncButton("ExploreEtls", "Open in Explorer", [explore = exploreFolder_] { return explore("etls"); })));
         layout_.Children().Append(FormControls::Row("Application logs", "Open the folder containing PresentMon diagnostic logs.",
             FormControls::AsyncButton("ExploreLogs", "Open in Explorer", [explore = exploreFolder_] { return explore("logs"); })));
     }

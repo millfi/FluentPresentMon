@@ -41,7 +41,6 @@
   <data name="Draw" xml:space="preserve"><value>描画</value></data>
   <data name="PresentMon" xml:space="preserve"><value>PresentMon</value></data>
   <data name="PresentMon_loadout" xml:space="preserve"><value>PresentMon 構成</value></data>
-  <data name="Toggle_ETL_logging" xml:space="preserve"><value>ETL ログを切り替え</value></data>
   <data name="Unable_to_finish_shutdown" xml:space="preserve"><value>終了処理を完了できません</value></data>
   <data name="Application" xml:space="preserve"><value>アプリケーション</value></data>
   <data name="Build" xml:space="preserve"><value>ビルド</value></data>
@@ -61,7 +60,7 @@
   <data name="Control_where_the_overlay_appears_and_how_it_looks_" xml:space="preserve"><value>オーバーレイの表示位置と外観を設定します。</value></data>
   <data name="Configure_sampling__timing__and_device_selection_" xml:space="preserve"><value>サンプリング、タイミング、デバイス選択を設定します。</value></data>
   <data name="Choose_how_performance_data_is_recorded_" xml:space="preserve"><value>パフォーマンスデータの記録方法を設定します。</value></data>
-  <data name="Access_diagnostic_logs_and_tracing_options_" xml:space="preserve"><value>診断ログとトレースの設定を確認します。</value></data>
+  <data name="Access_diagnostic_logs_" xml:space="preserve"><value>診断ログを確認します。</value></data>
   <data name="Manage_shortcuts__targeting__and_application_preferences_" xml:space="preserve"><value>ショートカット、対象選択、アプリケーション設定を管理します。</value></data>
   <data name="Application__service__and_build_information_" xml:space="preserve"><value>アプリケーション、サービス、ビルド情報。</value></data>
 
@@ -199,18 +198,6 @@
   <data name="Capture_folder" xml:space="preserve"><value>キャプチャフォルダー</value></data>
   <data name="Open_the_folder_containing_captured_metric_data_and_summary_statistics_" xml:space="preserve"><value>キャプチャしたメトリックデータと概要統計が保存されたフォルダーを開きます。</value></data>
   <data name="Open_in_Explorer" xml:space="preserve"><value>エクスプローラーで開く</value></data>
-  <data name="ETL_capture_is_currently_disabled" xml:space="preserve"><value>ETL キャプチャは現在無効です</value></data>
-  <data name="Raw_ETL_recording_and_its_shortcut_are_unavailable_in_this_version__Existing_trace_files_remain_accessible_" xml:space="preserve"><value>このバージョンでは ETL 生記録とそのショートカットを利用できません。既存のトレースファイルは引き続き利用できます。</value></data>
-  <data name="Unavailable" xml:space="preserve"><value>利用不可</value></data>
-  <data name="ETL_capture_hotkey_is_unavailable" xml:space="preserve"><value>ETL キャプチャのホットキーは利用できません</value></data>
-  <data name="ETL_capture_hotkey" xml:space="preserve"><value>ETL キャプチャのホットキー</value></data>
-  <data name="Keyboard_shortcut_for_starting_or_finishing_an_ETL_trace_" xml:space="preserve"><value>ETL トレースの開始または終了に使うキーボードショートカット。</value></data>
-  <data name="ETL_disabled" xml:space="preserve"><value>ETL 無効</value></data>
-  <data name="ETL_capture_is_disabled" xml:space="preserve"><value>ETL キャプチャは無効です</value></data>
-  <data name="Capture_ETL" xml:space="preserve"><value>ETL をキャプチャ</value></data>
-  <data name="Raw_ETL_capture_is_currently_disabled_" xml:space="preserve"><value>ETL の生キャプチャは現在無効です。</value></data>
-  <data name="ETL_folder" xml:space="preserve"><value>ETL フォルダー</value></data>
-  <data name="Open_the_folder_containing_captured__etl_trace_files_" xml:space="preserve"><value>キャプチャした .etl トレースファイルが保存されたフォルダーを開きます。</value></data>
   <data name="Application_logs" xml:space="preserve"><value>アプリケーションログ</value></data>
   <data name="Open_the_folder_containing_PresentMon_diagnostic_logs_" xml:space="preserve"><value>PresentMon の診断ログが保存されたフォルダーを開きます。</value></data>
   <data name="Keyboard_shortcuts" xml:space="preserve"><value>キーボードショートカット</value></data>
@@ -323,7 +310,6 @@
   <data name="Not_connected__Start_PresentMon_exe_to_enable_tracking_and_capture_" xml:space="preserve"><value>未接続です。追跡とキャプチャを有効にするには PresentMon.exe を起動してください。</value></data>
   <data name="Unable_to_connect_to_PresentMon" xml:space="preserve"><value>PresentMon に接続できません</value></data>
   <data name="PresentMon_disconnected" xml:space="preserve"><value>PresentMon との接続が切断されました</value></data>
-  <data name="ETL_capture_is_currently_disabled_" xml:space="preserve"><value>ETL キャプチャは現在無効です。</value></data>
   <data name="The_overlay_stopped_unexpectedly_" xml:space="preserve"><value>オーバーレイが予期せず停止しました。</value></data>
   <data name="Selected_process_has_already_exited_" xml:space="preserve"><value>選択したプロセスは既に終了しています。</value></data>
   <data name="Failed_to_initialize_PresentMon_API__Ensure_PresentMon_Service_is_running_" xml:space="preserve"><value>PresentMon API を初期化できませんでした。PresentMon Service が実行中か確認してください。</value></data>

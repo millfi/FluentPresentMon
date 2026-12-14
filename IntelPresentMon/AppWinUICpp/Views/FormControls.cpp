@@ -134,6 +134,7 @@ namespace pmon::ui::views::FormControls
         {
             label.Style(style);
         }
+        label.FontFamily(FontFamily{ H("PageContent.FontFamily") });
         labels.Children().Append(label);
         if (!description.empty())
         {
@@ -182,6 +183,7 @@ namespace pmon::ui::views::FormControls
         {
             heading.Style(style);
         }
+        heading.FontFamily(FontFamily{ H("PageContent.FontFamily") });
         AutomationProperties::SetHeadingLevel(heading, Peers::AutomationHeadingLevel::Level2);
         return heading;
     }

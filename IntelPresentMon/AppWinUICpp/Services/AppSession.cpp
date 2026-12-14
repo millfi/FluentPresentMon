@@ -89,6 +89,12 @@ bool IsProcessRunning(int pid)
     return valid && exitCode == STILL_ACTIVE;
 }
 
+bool HasActiveShortcut(const core::HotkeyBinding& binding)
+{
+    // Preserve legacy ETL preferences without reserving a global shortcut.
+    return binding.Action != core::HotkeyAction::ToggleEtlLogging && binding.Combination.has_value();
+}
+
 std::string ActionName(core::HotkeyAction action)
 {
     switch (action) {
@@ -176,7 +182,7 @@ winrt::Windows::Foundation::IAsyncAction AppSession::InitializeAsync()
             co_await winrt::resume_background();
             for (auto const& entry : bindings) {
                 try {
-                    if (entry.second.Combination) {
+                    if (HasActiveShortcut(entry.second)) {
                         client->BindHotkey(entry.second, token);
                     } else {
                         client->ClearHotkey((int)entry.second.Action, token);
@@ -382,9 +388,10 @@ winrt::Windows::Foundation::IAsyncAction AppSession::BindHotkeyAsync(core::Hotke
     auto self = shared_from_this();
     co_await ResumeOnDispatcher(dispatcher_);
     ThrowIfClosed();
+    if (binding.Action == core::HotkeyAction::ToggleEtlLogging) co_return;
     if (binding.Combination) {
         for (auto const& entry : preferenceFile_.HotkeyBindings) {
-            if (entry.second.Action != binding.Action && entry.second.Combination
+            if (entry.second.Action != binding.Action && HasActiveShortcut(entry.second)
                 && binding.Combination->Matches(&*entry.second.Combination)) {
                 throw std::runtime_error("This shortcut is already assigned to another PresentMon action.");
             }
@@ -425,7 +432,7 @@ winrt::Windows::Foundation::IAsyncAction AppSession::ResetPreferencesAsync()
             auto token = lifetime_.get_token();
             co_await winrt::resume_background();
             for (auto const& entry : bindings) {
-                if (entry.second.Combination) {
+                if (HasActiveShortcut(entry.second)) {
                     client->BindHotkey(entry.second, token);
                 } else {
                     client->ClearHotkey((int)entry.second.Action, token);
@@ -486,8 +493,6 @@ void AppSession::ExploreFolder(std::string const& kind)
         path = PathFromUtf8(blocklistPath_);
     } else if (kind == "captures") {
         path = CaptureDirectory();
-    } else if (kind == "etls") {
-        path = PathFromUtf8(options_.DataDirectory) / "Etl";
     } else if (kind == "logs") {
         path = PathFromUtf8(options_.LogDirectory);
     } else {
@@ -775,7 +780,7 @@ winrt::Windows::Foundation::IAsyncAction AppSession::HandleEventAsync(interop::K
         case core::HotkeyAction::CyclePreset:
             co_await SelectPresetAsync(core::Preferences::NextPreset(preferenceFile_.Preferences.SelectedPreset));
             break;
-        case core::HotkeyAction::ToggleEtlLogging: Notify("ETL capture is currently disabled."); break;
+        case core::HotkeyAction::ToggleEtlLogging: break;
         }
         break;
     case interop::KernelEventKind::TargetLost:

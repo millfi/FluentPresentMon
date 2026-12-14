@@ -68,6 +68,25 @@ hstring Local(std::string_view value)
     return pmon::ui::localization::Text(value);
 }
 
+void ApplyControlFont()
+{
+    // Standard WinUI control styles set this resource instead of inheriting the page font.
+    Application::Current().Resources().Insert(box_value(L"ContentControlThemeFontFamily"),
+        FontFamily{ Local("PageContent.FontFamily") });
+}
+
+// The navigation header template sets its own font on an internal TextBlock.
+void ApplyHeaderFont(DependencyObject const& element)
+{
+    if (auto text = element.try_as<TextBlock>()) {
+        text.FontFamily(FontFamily{ Local("Navigation.FontFamily") });
+        return;
+    }
+    for (int i = 0; i < VisualTreeHelper::GetChildrenCount(element); ++i) {
+        ApplyHeaderFont(VisualTreeHelper::GetChild(element, i));
+    }
+}
+
 std::string Trim(std::string value)
 {
     const auto first = std::find_if_not(value.begin(), value.end(), [](unsigned char character) { return std::isspace(character) != 0; });
@@ -89,7 +108,7 @@ std::string HotkeyActionLabel(pmon::ui::core::HotkeyAction action)
     case pmon::ui::core::HotkeyAction::ToggleCapture: return ToString(Local("Start or stop capture"));
     case pmon::ui::core::HotkeyAction::ToggleOverlay: return ToString(Local("Show or hide overlay"));
     case pmon::ui::core::HotkeyAction::CyclePreset: return ToString(Local("Cycle overlay preset"));
-    case pmon::ui::core::HotkeyAction::ToggleEtlLogging: return ToString(Local("Toggle ETL logging"));
+    case pmon::ui::core::HotkeyAction::ToggleEtlLogging: break;
     }
     return {};
 }
@@ -168,7 +187,34 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
         co_await waitFor(id);
     }
 
-    auto navigate = [this, dispatcher](hstring tag, hstring title) -> IAsyncAction {
+    auto const originalLanguage = pmon::ui::localization::Language();
+    auto const titleSize = PageTitle().FontSize();
+    auto const titleWeight = PageTitle().FontWeight().Weight;
+    if (PageTitle().FontFamily().Source() != L"Segoe UI") {
+        throw hresult_error(E_FAIL, L"Expected the English UI font at startup.");
+    }
+    ChangeLanguage("ja-JP");
+    co_await waitFor(L"ToggleCapture");
+    if (PageTitle().FontSize() != titleSize || PageTitle().FontWeight().Weight != titleWeight) {
+        throw hresult_error(E_FAIL, L"Language change altered title typography.");
+    }
+    hstring mismatches;
+    auto checkFonts = [&](auto const& self, DependencyObject const& parent) -> void {
+        if (auto input = parent.try_as<TextBox>(); input && input.FontFamily().Source() != L"Noto Sans JP") {
+            mismatches = mismatches + input.FontFamily().Source() + L" on input " + input.Text() + L"\n";
+        }
+        if (auto text = parent.try_as<TextBlock>(); text && !text.Text().empty() &&
+            text.FontFamily().Source() != L"Noto Sans JP" &&
+            !std::wstring_view{ text.FontFamily().Source() }.starts_with(L"Segoe Fluent Icons")) {
+            mismatches = mismatches + text.FontFamily().Source() + L" on " + text.Text() + L"\n";
+        }
+        for (int i = 0; i < VisualTreeHelper::GetChildrenCount(parent); ++i) {
+            self(self, VisualTreeHelper::GetChild(parent, i));
+        }
+    };
+    checkFonts(checkFonts, Root());
+
+    auto navigate = [this, dispatcher, &checkFonts](hstring tag, hstring title) -> IAsyncAction {
         auto lifetime = get_strong();
         auto const items = Navigation().MenuItems();
         bool selected = false;
@@ -193,6 +239,7 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
         if (PageTitle().Text() != title || ContentHost().Children().Size() == 0) {
             throw hresult_error(E_FAIL, L"Navigation did not render the selected page.");
         }
+        checkFonts(checkFonts, Root());
     };
     co_await navigate(L"Overview", Local("Overview"));
     for (auto const id : { L"ToggleCapture", L"RefreshProcesses", L"ClearTarget", L"ProcessSelector", L"AutoTarget",
@@ -247,6 +294,11 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
     }
     co_await navigate(L"Capture", Local("Capture"));
     co_await navigate(L"Logging", Local("Logging"));
+    auto logging = (co_await waitFor(L"SettingsLogging")).as<StackPanel>();
+    auto logs = (co_await waitFor(L"ExploreLogs")).as<Button>();
+    if (logging.Children().Size() != 1 || !logs.IsEnabled()) {
+        throw hresult_error(E_FAIL, L"Logging should only offer access to application logs.");
+    }
     co_await navigate(L"Other", Local("Other"));
     co_await navigate(L"About", Local("About"));
     co_await navigate(L"Loadout", Local("Loadout"));
@@ -283,6 +335,8 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
     auto readoutSettings = (co_await waitFor(L"Details_" + to_hstring(readout->Key))).as<Expander>();
     readoutSettings.IsExpanded(true);
     auto editor = co_await waitFor(L"ReadoutFontSize_" + to_hstring(readout->Key));
+    checkFonts(checkFonts, Root());
+    if (!mismatches.empty()) throw hresult_error(E_FAIL, L"Unexpected Japanese fonts: " + mismatches);
     InvokeControl(co_await waitFor(L"MoveUp_" + to_hstring(readout->Key)));
     co_await resume_after(std::chrono::milliseconds(50));
     co_await pmon::ui::ResumeForeground{dispatcher};
@@ -331,6 +385,7 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
         if (event == "navigation.complete" && details.value("page", "") == "Data" && sawChange) sawNavigation = true;
     }
     if (!sawNavigation) throw hresult_error(E_FAIL, L"Diagnostics did not preserve the edit/navigation sequence.");
+    ChangeLanguage(originalLanguage);
 }
 
 void MainWindow::Initialize(pmon::ui::services::StartupOptions const& options)
@@ -338,7 +393,11 @@ void MainWindow::Initialize(pmon::ui::services::StartupOptions const& options)
     pmon::ui::diagnostics::Initialize(options.LogDirectory);
     pmon::ui::localization::SetLanguage(
         pmon::ui::localization::LoadLanguagePreference(std::filesystem::u8path(options.DataDirectory)));
+    ApplyControlFont();
     InitializeComponent();
+    NavSettingsHeader().Loaded([](IInspectable const& sender, RoutedEventArgs const&) {
+        ApplyHeaderFont(sender.as<DependencyObject>());
+    });
     ApplyLanguageResources();
     session_ = std::make_shared<pmon::ui::services::AppSession>(options, DispatcherQueue());
 
@@ -516,7 +575,7 @@ void MainWindow::RenderView()
     else if (section_ == L"Overlay") PageDescription().Text(Local("Control where the overlay appears and how it looks."));
     else if (section_ == L"Data") PageDescription().Text(Local("Configure sampling, timing, and device selection."));
     else if (section_ == L"Capture") PageDescription().Text(Local("Choose how performance data is recorded."));
-    else if (section_ == L"Logging") PageDescription().Text(Local("Access diagnostic logs and tracing options."));
+    else if (section_ == L"Logging") PageDescription().Text(Local("Access diagnostic logs."));
     else if (section_ == L"Other") PageDescription().Text(Local("Manage shortcuts, targeting, and application preferences."));
     else PageDescription().Text(Local("Application, service, and build information."));
 
@@ -960,9 +1019,13 @@ void MainWindow::ApplyLanguageResources()
     // re-apply them through the localization layer to honor the user's language choice.
     Title(Local("Fluent PresentMon"));
     AppTitleText().Text(Local("AppTitle.Text"));
+    auto const navigationFont = FontFamily{ Local("Navigation.FontFamily") };
+    Navigation().FontFamily(navigationFont);
     NavSettingsHeader().Content(box_value(Local("NavSettings.Content")));
+    ApplyHeaderFont(NavSettingsHeader());
     for (auto const& item : Navigation().MenuItems()) {
         if (auto navigationItem = item.try_as<NavigationViewItem>()) {
+            navigationItem.FontFamily(navigationFont);
             auto const id = AutomationProperties::GetAutomationId(navigationItem);
             if (!id.empty()) navigationItem.Content(box_value(Local(ToString(id) + ".Content")));
         }
@@ -977,8 +1040,12 @@ void MainWindow::ApplyLanguageResources()
     // Each language specifies its UI font (for example Noto Sans JP for Japanese).
     auto const font = [](char const* key) { return FontFamily{ Local(key) }; };
     AppTitleText().FontFamily(font("AppTitle.FontFamily"));
-    Navigation().FontFamily(font("Navigation.FontFamily"));
     PageContent().FontFamily(font("PageContent.FontFamily"));
+    ConnectionNotice().FontFamily(PageContent().FontFamily());
+    Notice().FontFamily(PageContent().FontFamily());
+    PageTitle().FontFamily(PageContent().FontFamily());
+    AppearanceLabel().FontFamily(PageContent().FontFamily());
+    AppearanceSelector().FontFamily(PageContent().FontFamily());
     ProcessStatus().FontFamily(font("ProcessStatus.FontFamily"));
     CaptureStatus().FontFamily(font("CaptureStatus.FontFamily"));
     OverlayStatus().FontFamily(font("OverlayStatus.FontFamily"));
@@ -989,6 +1056,7 @@ void MainWindow::ChangeLanguage(std::string const& tag)
 {
     if (tag == pmon::ui::localization::Language()) return;
     pmon::ui::localization::SetLanguage(tag);
+    ApplyControlFont();
     try {
         pmon::ui::localization::SaveLanguagePreference(std::filesystem::u8path(session_->Options().DataDirectory), tag);
     }

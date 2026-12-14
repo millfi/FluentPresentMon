@@ -92,12 +92,6 @@
       <UACUIAccess Condition="'$(UnsignedRelease)'=='true'">false</UACUIAccess>
       <AdditionalDependencies>$(CoreLibraryDependencies);%(AdditionalDependencies);ntdll.lib</AdditionalDependencies>
     </Link>
-    <PostBuildEvent Condition="'$(UnsignedRelease)'!='true'">
-      <Command>SignTool sign /a /v /s PrivateCertStore /n "Test Certificate - For Internal Use Only" /t http://timestamp.comodoca.com/authenticode /fd sha1 "$(OutDir)$(TargetFileName)"</Command>
-    </PostBuildEvent>
-    <PostBuildEvent Condition="'$(UnsignedRelease)'!='true'">
-      <Message>Sign-sign Release for local dev</Message>
-    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ProjectReference Include="..\AppWinUICpp\PresentMonUI.vcxproj" Condition="'$(SkipNativeGuiBuild)'!='true'">

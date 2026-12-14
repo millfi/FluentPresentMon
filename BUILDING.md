@@ -18,28 +18,21 @@ Both `PresentData\PresentData.vcxproj` and `PresentMon\ConsoleApplication.sln` b
 
 ## Install Source Dependencies
 
-1. Run the repository bootstrap script:
+Run the repository bootstrap script:
 
-    ```powershell
-    > cd PresentMonRepoDir
-    > .\bootstrap.ps1
-    ```
+```powershell
+> cd PresentMonRepoDir
+> .\bootstrap.ps1
+```
 
-    The bootstrap script:
+The bootstrap script:
 
-    - Pulls the pinned auxiliary test data.
-    - Restores NuGet packages for the unpackaged native WinUI 3 application.
+- Pulls the pinned auxiliary test data.
+- Restores NuGet packages for the unpackaged native WinUI 3 application.
 
-    Use `-SkipAuxiliaryData` when the ETL regression data is not needed. See [auxiliary test data](Tests/auxdata.md) for the full regression fixtures.
+Use `-SkipAuxiliaryData` when the ETL regression data is not needed. See [auxiliary test data](Tests/auxdata.md) for the full regression fixtures.
 
-    The capture application uses WinUI 3. Its bundled presets and blocklist are in `IntelPresentMon\AppWinUICpp\Assets`; the native kernel stages these assets alongside the executable.
-
-2. **Only for direct, signed Release builds of KernelProcess.** The project post-build step looks for a development certificate in `PrivateCertStore`. The following legacy commands are for a local test machine with the certificate tools installed. Skip them for Debug and both MSIX workflows.
-
-    ```bat
-    > makecert -r -pe -n "CN=Test Certificate - For Internal Use Only" -ss PrivateCertStore testcert.cer
-    > certutil -addstore root testcert.cer
-    ```
+The capture application uses WinUI 3. Its bundled presets and blocklist are in `IntelPresentMon\AppWinUICpp\Assets`; the native kernel stages these assets alongside the executable.
 
 ## Building PresentMon
 

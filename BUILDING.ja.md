@@ -18,28 +18,21 @@
 
 ## ソース依存関係のインストール
 
-1. リポジトリのブートストラップスクリプトを実行します:
+リポジトリのブートストラップスクリプトを実行します:
 
-    ```powershell
-    > cd PresentMonRepoDir
-    > .\bootstrap.ps1
-    ```
+```powershell
+> cd PresentMonRepoDir
+> .\bootstrap.ps1
+```
 
-    ブートストラップスクリプトは以下を行います:
+ブートストラップスクリプトは以下を行います:
 
-    - 固定された補助テストデータのプル。
-    - パッケージ化されていないネイティブ WinUI 3 アプリケーション用の NuGet パッケージの復元。
+- 固定された補助テストデータのプル。
+- パッケージ化されていないネイティブ WinUI 3 アプリケーション用の NuGet パッケージの復元。
 
-    ETL リグレッションデータが不要な場合は、`-SkipAuxiliaryData` を指定してください。リグレッションフィクスチャの詳細については、[補助テストデータ](Tests/auxdata.md) を参照してください。
+ETL リグレッションデータが不要な場合は、`-SkipAuxiliaryData` を指定してください。リグレッションフィクスチャの詳細については、[補助テストデータ](Tests/auxdata.md) を参照してください。
 
-    キャプチャアプリケーションは WinUI 3 を使用しています。同梱のプリセットとブロックリストは `IntelPresentMon\AppWinUICpp\Assets` にあり、ネイティブカーネルはこれらのアセットを実行ファイルと共にステージングします。
-
-2. **KernelProcess を単体で署名付き Release ビルドする場合のみ**、ビルド後の署名処理が `PrivateCertStore` の開発用証明書を参照します。以下は証明書ツールがあるローカルテスト環境向けの従来の手順です。Debug と、署名の有無を問わず MSIX を作成する場合は省略してください。
-
-    ```bat
-    > makecert -r -pe -n "CN=Test Certificate - For Internal Use Only" -ss PrivateCertStore testcert.cer
-    > certutil -addstore root testcert.cer
-    ```
+キャプチャアプリケーションは WinUI 3 を使用しています。同梱のプリセットとブロックリストは `IntelPresentMon\AppWinUICpp\Assets` にあり、ネイティブカーネルはこれらのアセットを実行ファイルと共にステージングします。
 
 ## PresentMon のビルド
 

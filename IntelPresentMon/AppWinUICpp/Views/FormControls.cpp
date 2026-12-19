@@ -301,7 +301,8 @@ namespace pmon::ui::views::FormControls
         swatch.Width(24.0);
         swatch.Height(24.0);
         swatch.CornerRadius(CornerRadius{ 4.0 });
-        swatch.Background(SolidColorBrush{ value });
+        auto brush = SolidColorBrush{ value };
+        swatch.Background(brush);
         auto label = TextBlock{};
         label.Text(H(Hex(value)));
         label.VerticalAlignment(VerticalAlignment::Center);
@@ -317,9 +318,8 @@ namespace pmon::ui::views::FormControls
         ToolTipService::SetToolTip(button, box_value(H("Choose") + hstring(L" ") + H(name)));
 
         auto flyout = Flyout{};
-        auto swatchWeak = make_weak(swatch);
-        auto labelWeak = make_weak(label);
-        flyout.Opening([swatchWeak, labelWeak, value, changed, id, name](const IInspectable& sender, const IInspectable&)
+        // Keep the preview objects alive across lazy picker creation.
+        flyout.Opening([brush, label, value, changed, id, name](const IInspectable& sender, const IInspectable&)
         {
             auto flyout = sender.as<Flyout>();
             if (flyout.Content()) return;
@@ -329,12 +329,14 @@ namespace pmon::ui::views::FormControls
             picker.MinWidth(240.0);
             picker.MaxWidth(320.0);
             Identify(picker, id + "Picker", name);
-            picker.ColorChanged([swatchWeak, labelWeak, changed, id](const ColorPicker&, const ColorChangedEventArgs& args)
+            picker.ColorChanged([brush, label, changed, id](const ColorPicker&, const ColorChangedEventArgs& args)
             {
-                diagnostics::Record("color.change", {{"control", id}, {"value", Hex(args.NewColor())}});
-                if (auto swatch = swatchWeak.get()) swatch.Background(SolidColorBrush{ args.NewColor() });
-                if (auto label = labelWeak.get()) label.Text(H(Hex(args.NewColor())));
-                changed(args.NewColor());
+                const auto color = args.NewColor();
+                const auto hex = Hex(color);
+                diagnostics::Record("color.change", {{"control", id}, {"value", hex}});
+                brush.Color(color);
+                label.Text(H(hex));
+                changed(color);
             });
             flyout.Content(picker);
         });

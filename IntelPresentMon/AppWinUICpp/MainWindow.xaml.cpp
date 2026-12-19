@@ -335,6 +335,20 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
     auto readoutSettings = (co_await waitFor(L"Details_" + to_hstring(readout->Key))).as<Expander>();
     readoutSettings.IsExpanded(true);
     auto editor = co_await waitFor(L"ReadoutFontSize_" + to_hstring(readout->Key));
+    {
+        auto button = (co_await waitFor(L"ReadoutFontColor_" + to_hstring(readout->Key))).as<Button>();
+        auto flyout = button.Flyout().as<Flyout>();
+        flyout.ShowAt(button);
+        auto picker = flyout.Content().as<ColorPicker>();
+        const Windows::UI::Color selected{ 0x80, 0x12, 0x34, 0x56 };
+        picker.Color(selected);
+        auto children = button.Content().as<StackPanel>().Children();
+        if (children.GetAt(0).as<Border>().Background().as<SolidColorBrush>().Color() != selected ||
+            children.GetAt(1).as<TextBlock>().Text() != L"#80123456") {
+            throw hresult_error(E_FAIL, L"The widget color preview did not update while the picker was open.");
+        }
+        flyout.Hide();
+    }
     checkFonts(checkFonts, Root());
     if (!mismatches.empty()) throw hresult_error(E_FAIL, L"Unexpected Japanese fonts: " + mismatches);
     InvokeControl(co_await waitFor(L"MoveUp_" + to_hstring(readout->Key)));

@@ -1,0 +1,16 @@
+IntelPresentMon/AppWinUICpp/Tests/ProtocolTests.cpp
+  h_4a474869a69419 325-330,563-575
+IntelPresentMon/KernelProcess/kact/BindHotkey.h
+  h_4a474869a69419 46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8014701e8bc425d800abb732bd0b9dcd2ff3f3b1",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

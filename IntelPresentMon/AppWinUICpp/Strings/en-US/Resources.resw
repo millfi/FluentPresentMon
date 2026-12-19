@@ -326,4 +326,10 @@
   <data name="Keep_the_overlay_responsive_when_the_GPU_is_fully_loaded__Turn_this_off_if_it_affects_the_game_or_other_applications_" xml:space="preserve"><value>Keep the overlay responsive when the GPU is fully loaded. Turn this off if it affects the game or other applications.</value></data>
   <data name="FPS_after_frame_generation" xml:space="preserve"><value>FPS after frame generation</value></data>
   <data name="Show_the_present_and_display_rates_of_an_external_frame_generator_that_covers_the_target__such_as_Lossless_Scaling_" xml:space="preserve"><value>Show the present and display rates of an external frame generator that covers the target, such as Lossless Scaling.</value></data>
+  <data name="Unable_to_save_shortcut" xml:space="preserve"><value>Unable to save shortcut</value></data>
+  <data name="This_shortcut_is_already_assigned_to_another_PresentMon_action_" xml:space="preserve"><value>This shortcut is already assigned to another PresentMon action.</value></data>
+  <data name="Cannot_register_this_global_shortcut__It_may_already_be_in_use_by_another_application_or_reserved_by_Windows_" xml:space="preserve"><value>Cannot register this global shortcut. It may already be in use by another application or reserved by Windows.</value></data>
+  <data name="Some_global_hotkeys_could_not_be_registered_because_they_are_already_in_use___0__" xml:space="preserve"><value>Some global hotkeys could not be registered because they are already in use: {0}.</value></data>
+  <data name="_0___Unavailable_" xml:space="preserve"><value>{0} (Unavailable)</value></data>
+  <data name="This_shortcut_could_not_be_registered_because_it_is_already_in_use_by_another_application_or_reserved_by_Windows_" xml:space="preserve"><value>This shortcut could not be registered because it is already in use by another application or reserved by Windows.</value></data>
 </root>

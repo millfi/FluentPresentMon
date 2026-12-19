@@ -106,6 +106,43 @@ std::string ActionName(core::HotkeyAction action)
     return {};
 }
 
+std::string ActionLabel(core::HotkeyAction action)
+{
+    switch (action) {
+    case core::HotkeyAction::ToggleCapture: return winrt::to_string(localization::Text("Start or stop capture"));
+    case core::HotkeyAction::ToggleOverlay: return winrt::to_string(localization::Text("Show or hide overlay"));
+    case core::HotkeyAction::CyclePreset: return winrt::to_string(localization::Text("Cycle overlay preset"));
+    case core::HotkeyAction::ToggleEtlLogging: return ActionName(action);
+    }
+    return {};
+}
+
+bool IsHotkeyRegistrationConflict(interop::KernelRequestException const& error) noexcept
+{
+    return error.Identifier() == "BindHotkey" && error.TransportStatus() == 1;
+}
+
+std::string FormatHotkeyFailures(std::vector<core::HotkeyAction> const& conflictActions,
+    std::vector<std::pair<core::HotkeyAction, std::string>> const& otherErrors)
+{
+    std::string message;
+    if (!conflictActions.empty()) {
+        std::string names;
+        for (auto const action : conflictActions) {
+            if (!names.empty()) names += ", ";
+            names += ActionLabel(action);
+        }
+        message = winrt::to_string(localization::Format(
+            "Some global hotkeys could not be registered because they are already in use: {0}.",
+            { names }));
+    }
+    for (auto const& error : otherErrors) {
+        if (!message.empty()) message += " ";
+        message += ActionLabel(error.first) + ": " + error.second;
+    }
+    return message;
+}
+
 }
 
 AppSession::AppSession(StartupOptions options, winrt::Microsoft::UI::Dispatching::DispatcherQueue dispatcher)
@@ -134,7 +171,9 @@ winrt::Windows::Foundation::IAsyncAction AppSession::InitializeAsync()
     ThrowIfClosed();
     LoadBlocklist();
     loading_ = true;
-    std::vector<std::string> bindNotifications;
+    std::vector<core::HotkeyAction> failedHotkeys;
+    std::vector<core::HotkeyAction> conflictHotkeys;
+    std::vector<std::pair<core::HotkeyAction, std::string>> otherHotkeyErrors;
     bool canceled = false;
     std::string initializationError;
     try {
@@ -180,19 +219,34 @@ winrt::Windows::Foundation::IAsyncAction AppSession::InitializeAsync()
             auto client = kernel_;
             auto token = lifetime_.get_token();
             co_await winrt::resume_background();
-            for (auto const& entry : bindings) {
+            for (auto const action : { core::HotkeyAction::ToggleCapture, core::HotkeyAction::ToggleOverlay,
+                core::HotkeyAction::CyclePreset, core::HotkeyAction::ToggleEtlLogging }) {
+                auto const found = bindings.find(ActionName(action));
+                auto const binding = found == bindings.end() ? core::HotkeyBinding{ action } : found->second;
                 try {
-                    if (HasActiveShortcut(entry.second)) {
-                        client->BindHotkey(entry.second, token);
+                    if (HasActiveShortcut(binding)) {
+                        client->BindHotkey(binding, token);
                     } else {
-                        client->ClearHotkey((int)entry.second.Action, token);
+                        client->ClearHotkey((int)binding.Action, token);
+                    }
+                } catch (interop::KernelRequestException const& error) {
+                    failedHotkeys.push_back(binding.Action);
+                    if (IsHotkeyRegistrationConflict(error)) {
+                        conflictHotkeys.push_back(binding.Action);
+                    } else {
+                        otherHotkeyErrors.emplace_back(binding.Action, error.what());
                     }
                 } catch (std::exception const& error) {
-                    bindNotifications.push_back("Unable to bind " + ActionName(entry.second.Action) + ": " + error.what());
+                    failedHotkeys.push_back(binding.Action);
+                    otherHotkeyErrors.emplace_back(binding.Action, error.what());
                 }
             }
             co_await ResumeOnDispatcher(dispatcher_);
-            for (auto const& notification : bindNotifications) {
+            failedHotkeys_.clear();
+            for (auto const action : failedHotkeys) {
+                failedHotkeys_.insert(action);
+            }
+            if (auto const notification = FormatHotkeyFailures(conflictHotkeys, otherHotkeyErrors); !notification.empty()) {
                 Notify(notification);
             }
             co_await PushAsync();
@@ -401,14 +455,23 @@ winrt::Windows::Foundation::IAsyncAction AppSession::BindHotkeyAsync(core::Hotke
         auto client = kernel_;
         auto token = lifetime_.get_token();
         co_await winrt::resume_background();
-        if (binding.Combination) {
-            client->BindHotkey(binding, token);
-        } else {
-            client->ClearHotkey((int)binding.Action, token);
+        try {
+            if (binding.Combination) {
+                client->BindHotkey(binding, token);
+            } else {
+                client->ClearHotkey((int)binding.Action, token);
+            }
+        } catch (interop::KernelRequestException const& error) {
+            if (IsHotkeyRegistrationConflict(error)) {
+                throw std::runtime_error(
+                    "Cannot register this global shortcut. It may already be in use by another application or reserved by Windows.");
+            }
+            throw;
         }
         co_await ResumeOnDispatcher(dispatcher_);
         ThrowIfClosed();
     }
+    failedHotkeys_.erase(binding.Action);
     preferenceFile_.HotkeyBindings.insert_or_assign(ActionName(binding.Action), std::move(binding));
     Changed();
     co_await FlushAsync();
@@ -425,21 +488,44 @@ winrt::Windows::Foundation::IAsyncAction AppSession::ResetPreferencesAsync()
     loading_ = true;
     preferenceFile_ = core::PreferenceFile{};
     preferenceFile_.Preferences = core::Preferences::CreateDefault(introspection_);
+    std::vector<core::HotkeyAction> failedHotkeys;
+    std::vector<core::HotkeyAction> conflictHotkeys;
+    std::vector<std::pair<core::HotkeyAction, std::string>> otherHotkeyErrors;
     try {
         if (kernel_ && isConnected_) {
             auto bindings = preferenceFile_.HotkeyBindings;
             auto client = kernel_;
             auto token = lifetime_.get_token();
             co_await winrt::resume_background();
-            for (auto const& entry : bindings) {
-                if (HasActiveShortcut(entry.second)) {
-                    client->BindHotkey(entry.second, token);
-                } else {
-                    client->ClearHotkey((int)entry.second.Action, token);
+            for (auto const action : { core::HotkeyAction::ToggleCapture, core::HotkeyAction::ToggleOverlay,
+                core::HotkeyAction::CyclePreset, core::HotkeyAction::ToggleEtlLogging }) {
+                auto const found = bindings.find(ActionName(action));
+                auto const binding = found == bindings.end() ? core::HotkeyBinding{ action } : found->second;
+                try {
+                    if (HasActiveShortcut(binding)) {
+                        client->BindHotkey(binding, token);
+                    } else {
+                        client->ClearHotkey((int)binding.Action, token);
+                    }
+                } catch (interop::KernelRequestException const& error) {
+                    failedHotkeys.push_back(binding.Action);
+                    if (IsHotkeyRegistrationConflict(error)) {
+                        conflictHotkeys.push_back(binding.Action);
+                        try { client->ClearHotkey((int)binding.Action, token); } catch (...) {}
+                    } else {
+                        otherHotkeyErrors.emplace_back(binding.Action, error.what());
+                    }
+                } catch (std::exception const& error) {
+                    failedHotkeys.push_back(binding.Action);
+                    otherHotkeyErrors.emplace_back(binding.Action, error.what());
                 }
             }
             co_await ResumeOnDispatcher(dispatcher_);
             ThrowIfClosed();
+        }
+        failedHotkeys_.clear();
+        for (auto const action : failedHotkeys) {
+            failedHotkeys_.insert(action);
         }
         LoadSelectedPreset();
     } catch (...) {
@@ -450,6 +536,9 @@ winrt::Windows::Foundation::IAsyncAction AppSession::ResetPreferencesAsync()
     EmitDocumentChanged();
     Changed();
     co_await FlushAsync();
+    if (auto const notification = FormatHotkeyFailures(conflictHotkeys, otherHotkeyErrors); !notification.empty()) {
+        Notify(notification);
+    }
 }
 
 winrt::Windows::Foundation::IAsyncAction AppSession::ImportLoadoutAsync(std::string const& path)
@@ -542,6 +631,11 @@ core::HotkeyBinding AppSession::GetBinding(core::HotkeyAction action) const
 {
     auto const found = preferenceFile_.HotkeyBindings.find(ActionName(action));
     return found == preferenceFile_.HotkeyBindings.end() ? core::HotkeyBinding{ action } : found->second;
+}
+
+bool AppSession::IsHotkeyFailed(core::HotkeyAction action) const noexcept
+{
+    return failedHotkeys_.contains(action);
 }
 
 StartupOptions const& AppSession::Options() const noexcept { return options_; }

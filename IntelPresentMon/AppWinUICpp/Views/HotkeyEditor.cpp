@@ -5,9 +5,12 @@
 #include "HotkeyEditor.h"
 
 #include "../Core/Localization.h"
+#include "../Core/UiDiagnostics.h"
 #include "FormControls.h"
 
 #include <algorithm>
+#include <exception>
+#include <memory>
 #include <utility>
 #include <vector>
 
@@ -153,6 +156,13 @@ namespace pmon::ui::views::HotkeyEditor
         preview.TextWrapping(TextWrapping::Wrap);
         FormControls::Identify(preview, "HotkeyEditorPreview", "Shortcut preview");
 
+        auto errorBar = InfoBar{};
+        errorBar.Severity(InfoBarSeverity::Error);
+        errorBar.IsClosable(false);
+        errorBar.IsOpen(false);
+        errorBar.Title(H("Unable to save shortcut"));
+        FormControls::Identify(errorBar, "HotkeyEditorError", "Shortcut error");
+
         auto content = StackPanel{};
         content.Spacing(16.0);
         auto instruction = TextBlock{};
@@ -168,6 +178,7 @@ namespace pmon::ui::views::HotkeyEditor
         shortcutLabel.Text(H("Shortcut"));
         content.Children().Append(shortcutLabel);
         content.Children().Append(preview);
+        content.Children().Append(errorBar);
 
         auto dialog = ContentDialog{};
         dialog.XamlRoot(root);
@@ -210,11 +221,14 @@ namespace pmon::ui::views::HotkeyEditor
         };
         auto dialogWeak = make_weak(dialog);
         auto previewWeak = make_weak(preview);
-        auto updatePreview = [readSelection, dialogWeak, previewWeak]
+        auto errorBarWeak = make_weak(errorBar);
+        auto busy = std::make_shared<bool>(false);
+        auto updatePreview = [readSelection, dialogWeak, previewWeak, errorBarWeak, busy]
         {
             auto const selection = readSelection();
-            if (auto dialog = dialogWeak.get()) dialog.IsPrimaryButtonEnabled(selection.has_value());
+            if (auto dialog = dialogWeak.get(); dialog && !*busy) dialog.IsPrimaryButtonEnabled(selection.has_value());
             if (auto preview = previewWeak.get()) preview.Text(H(Format(selection)));
+            if (auto errorBar = errorBarWeak.get()) errorBar.IsOpen(false);
         };
         keySelector.SelectionChanged([updatePreview](const IInspectable&, const SelectionChangedEventArgs&)
         {
@@ -226,14 +240,66 @@ namespace pmon::ui::views::HotkeyEditor
             checkBox.Unchecked([updatePreview](const IInspectable&, const RoutedEventArgs&) { updatePreview(); });
         }
 
-        auto const result = co_await dialog.ShowAsync();
-        if (result == ContentDialogResult::Primary) co_await edited(readSelection());
-        else if (result == ContentDialogResult::Secondary)
+        auto sharedEdited = std::make_shared<EditedCallback>(std::move(edited));
+        auto submit = [dialogWeak, errorBarWeak, readSelection, sharedEdited, busy](
+            ContentDialogButtonClickEventArgs args, std::optional<core::HotkeyBinding> candidate) -> fire_and_forget
+        {
+            if (*busy)
+            {
+                args.Cancel(true);
+                co_return;
+            }
+            auto const deferral = args.GetDeferral();
+            *busy = true;
+            if (auto dialog = dialogWeak.get())
+            {
+                dialog.IsPrimaryButtonEnabled(false);
+                dialog.IsSecondaryButtonEnabled(false);
+            }
+            if (auto errorBar = errorBarWeak.get()) errorBar.IsOpen(false);
+            try
+            {
+                co_await (*sharedEdited)(std::move(candidate));
+            }
+            catch (const hresult_error& error)
+            {
+                pmon::ui::diagnostics::Exception("HotkeyEditor", error.code(), to_string(error.message()));
+                args.Cancel(true);
+                if (auto errorBar = errorBarWeak.get())
+                {
+                    errorBar.Message(error.message());
+                    errorBar.IsOpen(true);
+                }
+            }
+            catch (const std::exception& error)
+            {
+                pmon::ui::diagnostics::Exception("HotkeyEditor", E_FAIL, error.what());
+                args.Cancel(true);
+                if (auto errorBar = errorBarWeak.get())
+                {
+                    errorBar.Message(H(error.what()));
+                    errorBar.IsOpen(true);
+                }
+            }
+            *busy = false;
+            if (auto dialog = dialogWeak.get())
+            {
+                dialog.IsPrimaryButtonEnabled(readSelection().has_value());
+                dialog.IsSecondaryButtonEnabled(true);
+            }
+            deferral.Complete();
+        };
+        dialog.PrimaryButtonClick([submit, readSelection](const ContentDialog&, const ContentDialogButtonClickEventArgs& args)
+        {
+            submit(args, readSelection());
+        });
+        dialog.SecondaryButtonClick([submit, current](const ContentDialog&, const ContentDialogButtonClickEventArgs& args)
         {
             core::HotkeyBinding cleared;
             cleared.Action = current.Action;
-            co_await edited(std::move(cleared));
-        }
-        else co_await edited(std::nullopt);
+            submit(args, std::move(cleared));
+        });
+
+        co_await dialog.ShowAsync();
     }
 }

@@ -59,6 +59,7 @@ public:
     void Changed();
     void Notify(std::string const& message) const;
     core::HotkeyBinding GetBinding(core::HotkeyAction action) const;
+    bool IsHotkeyFailed(core::HotkeyAction action) const noexcept;
 
     StartupOptions const& Options() const noexcept;
     core::PreferenceFile const& PreferenceFile() const noexcept;
@@ -106,6 +107,7 @@ private:
     std::vector<ProcessEntry> processes_;
     std::unordered_map<std::string, std::string> appInfo_;
     std::unordered_set<std::string> blocklist_;
+    std::unordered_set<core::HotkeyAction> failedHotkeys_;
     std::optional<core::Preset> loadedPreset_;
     std::optional<int> selectedPid_;
     std::string blocklistPath_;

@@ -788,11 +788,18 @@ UIElement MainWindow::BuildOverview()
         auto const id = action == pmon::ui::core::HotkeyAction::ToggleCapture ? "HotkeyToggleCapture"
             : action == pmon::ui::core::HotkeyAction::ToggleOverlay ? "HotkeyToggleOverlay"
             : "HotkeyCyclePreset";
-        auto button = pmon::ui::views::FormControls::AsyncButton(id,
-            pmon::ui::views::HotkeyEditor::Format(std::optional{ session_->GetBinding(action) }),
+        auto const failed = session_->IsHotkeyFailed(action);
+        auto const shortcut = pmon::ui::views::HotkeyEditor::Format(std::optional{ session_->GetBinding(action) });
+        auto const buttonText = failed
+            ? ToString(pmon::ui::localization::Format("{0} (Unavailable)", { shortcut }))
+            : shortcut;
+        auto button = pmon::ui::views::FormControls::AsyncButton(id, buttonText,
             [weak = get_weak(), action]() -> IAsyncAction {
                 if (auto self = weak.get()) co_await self->EditHotkeyAsync(action);
             });
+        ToolTipService::SetToolTip(button, failed
+            ? box_value(Local("This shortcut could not be registered because it is already in use by another application or reserved by Windows."))
+            : nullptr);
         hotkeyButtons_.emplace_back((int)action, button);
         layout.Children().Append(pmon::ui::views::FormControls::Row(label,
             "Select to change or clear this global keyboard shortcut.", button));
@@ -988,9 +995,16 @@ void MainWindow::UpdateState()
     }
     for (auto const& hotkey : hotkeyButtons_) {
         auto const action = (pmon::ui::core::HotkeyAction)hotkey.first;
+        auto const failed = session_->IsHotkeyFailed(action);
         auto const shortcut = pmon::ui::views::HotkeyEditor::Format(std::optional{ session_->GetBinding(action) });
-        hotkey.second.Content(box_value(ToHString(shortcut)));
-        AutomationProperties::SetName(hotkey.second, ToHString(HotkeyActionLabel(action) + ": " + shortcut));
+        auto const buttonText = failed
+            ? ToString(pmon::ui::localization::Format("{0} (Unavailable)", { shortcut }))
+            : shortcut;
+        hotkey.second.Content(box_value(ToHString(buttonText)));
+        AutomationProperties::SetName(hotkey.second, ToHString(HotkeyActionLabel(action) + ": " + buttonText));
+        ToolTipService::SetToolTip(hotkey.second, failed
+            ? box_value(Local("This shortcut could not be registered because it is already in use by another application or reserved by Windows."))
+            : nullptr);
     }
     updating_ = false;
 }

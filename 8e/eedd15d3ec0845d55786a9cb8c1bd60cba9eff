@@ -1,0 +1,21 @@
+IntelPresentMon/AppWinUICpp/Views/FormControls.cpp
+  s_4bcfdf25785ea2::t_7da4ef73993adc 304-305,321-322,332,334-339
+IntelPresentMon/AppWinUICpp/MainWindow.xaml.cpp
+  s_4bcfdf25785ea2::t_8dcfb2b9906cf1 338-351
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8eeedd15d3ec0845d55786a9cb8c1bd60cba9eff",
+  "prompts": {},
+  "sessions": {
+    "s_4bcfdf25785ea2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28cff-c3c9-72f0-900e-6a777bc8dda9",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

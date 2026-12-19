@@ -1,0 +1,14 @@
+AGENTS.md
+  h_4a474869a69419 11-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9290cd555e6e0e10ebc1843270702bad10c44f80",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

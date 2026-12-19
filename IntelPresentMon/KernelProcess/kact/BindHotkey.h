@@ -2,7 +2,6 @@
 #include "../../Interprocess/source/act/ActionHelper.h"
 #include "KernelExecutionContext.h"
 #include <format>
-#include <stdexcept>
 #include "../../Core/source/kernel/Kernel.h"
 
 #define ACT_NAME BindHotkey
@@ -44,7 +43,7 @@ namespace ACT_NS
 			if (!ctx.pHotkeys->BindAction(in.action,
 				p2c::win::Key::Code(in.combination.key),
 				p2c::win::ModSet::FromCodes(in.combination.modifiers))) {
-				throw std::runtime_error("Cannot register global hotkey. The shortcut may already be in use.");
+				throw pmon::util::Except<ActionExecutionError>(PM_STATUS_FAILURE);
 			}
 			return {};
 		}

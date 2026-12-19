@@ -322,6 +322,12 @@ namespace pmon::ui::tests
                 failed.Payload.Bool();
                 failed.Payload.RequireEnd();
                 Reply(failed.Header, {}, 1, 7);
+                auto failedHotkey = Request("BindHotkey");
+                failedHotkey.Payload.UInt32();
+                failedHotkey.Payload.List<uint32_t>([&failedHotkey] { return failedHotkey.Payload.UInt32(); }, 4);
+                failedHotkey.Payload.Int32();
+                failedHotkey.Payload.RequireEnd();
+                Reply(failedHotkey.Header, {}, 1, 1);
                 auto succeeded = Request("SetCapture");
                 Expect(!succeeded.Payload.Bool(), "Second SetCapture payload changed.");
                 succeeded.Payload.RequireEnd();
@@ -554,6 +560,19 @@ namespace pmon::ui::tests
             server.Start();
             auto client = KernelClient::Connect(server.Name());
             ExpectThrows<KernelRequestException>([&client] { client->SetCapture(true); }, "Execution failure was accepted.");
+            bool caughtHotkeyFailure = false;
+            try {
+                core::HotkeyBinding binding;
+                binding.Action = core::HotkeyAction::ToggleOverlay;
+                binding.Combination = core::HotkeyCombination{ 46, { 2, 4 } };
+                client->BindHotkey(binding);
+            }
+            catch (const KernelRequestException& error) {
+                caughtHotkeyFailure = error.Identifier() == "BindHotkey"
+                    && error.TransportStatus() == 1
+                    && error.ExecutionStatus() == 1;
+            }
+            Expect(caughtHotkeyFailure, "BindHotkey execution failure metadata changed.");
             client->SetCapture(false);
             Expect(client->IsConnected(), "Execution failure closed a valid client.");
             server.Join();

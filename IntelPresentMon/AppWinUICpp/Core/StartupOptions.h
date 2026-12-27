@@ -22,6 +22,7 @@ namespace pmon::ui::services
         std::string LogDirectory;
         bool EnableDevOptions = false;
 
+        std::filesystem::path CaptureDirectory() const;
         static StartupOptions Parse(const std::vector<std::string>& args);
         std::vector<std::filesystem::path> TargetBlocklistPaths() const;
     };

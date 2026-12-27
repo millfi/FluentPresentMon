@@ -6,10 +6,8 @@
 
 #include <atomic>
 #include <chrono>
-#include <cstdlib>
 #include <fstream>
 #include <stdexcept>
-#include <string_view>
 #include <system_error>
 
 namespace pmon::ui::core
@@ -17,17 +15,6 @@ namespace pmon::ui::core
     namespace
     {
         std::atomic_uint64_t temporaryNumber{ 0 };
-
-        std::string ToUtf8(std::wstring_view value)
-        {
-            if (value.empty()) {
-                return {};
-            }
-            const auto size = WideCharToMultiByte(CP_UTF8, 0, value.data(), (int)value.size(), nullptr, 0, nullptr, nullptr);
-            std::string output((size_t)size, '\0');
-            WideCharToMultiByte(CP_UTF8, 0, value.data(), (int)value.size(), output.data(), size, nullptr, nullptr);
-            return output;
-        }
 
         std::filesystem::path WithFilenameSuffix(const std::filesystem::path& path, const std::wstring& suffix)
         {
@@ -155,14 +142,6 @@ namespace pmon::ui::core
     void ConfigurationStore::SaveLoadout(const std::filesystem::path& path, const LoadoutFile& file)
     {
         AtomicWrite(FullPath(path), LoadoutDocument::Serialize(file));
-    }
-
-    std::string ConfigurationStore::DefaultDataDirectory()
-    {
-        if (const auto* profile = _wgetenv(L"USERPROFILE")) {
-            return ToUtf8((std::filesystem::path{ profile } / L"Documents" / L"FluentPresentMon").wstring());
-        }
-        return ToUtf8((std::filesystem::temp_directory_path() / L"FluentPresentMon").wstring());
     }
 
     void ConfigurationStore::AtomicWrite(const std::filesystem::path& path, const std::string& content)

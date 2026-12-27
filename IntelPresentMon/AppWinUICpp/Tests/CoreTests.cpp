@@ -422,7 +422,7 @@ namespace pmon::ui::tests
             const auto defaults = services::StartupOptions::Parse({});
             Expect(std::filesystem::path(defaults.DataDirectory).filename() == "FluentPresentMon"
                 && std::filesystem::path(defaults.AppDataDirectory).filename() == "FluentPresentMon"
-                && std::filesystem::path(ConfigurationStore::DefaultDataDirectory()).filename() == "FluentPresentMon",
+                && defaults.CaptureDirectory() == std::filesystem::u8path(defaults.DataDirectory) / "Captures",
                 "Default data paths must remain separate from upstream PresentMon.");
             const auto workingDirectory = std::filesystem::current_path().string();
             const auto options = services::StartupOptions::Parse({
@@ -434,7 +434,8 @@ namespace pmon::ui::tests
             });
             Expect(options.PipeName == "presentmon-test-pipe" && options.FilesWorking
                 && options.MutexSuffix == "PresentMonTestUI" && options.LogDirectory == workingDirectory
-                && options.EnableDevOptions && options.DataDirectory == workingDirectory,
+                && options.EnableDevOptions && options.DataDirectory == workingDirectory
+                && options.CaptureDirectory() == std::filesystem::current_path() / "Captures",
                 "Native launch arguments were not parsed correctly.");
 
             for (const auto& argument : { "--disable-gpu", "--p2c-ui-url=about:blank", "--p2c-log-level=debug" }) {

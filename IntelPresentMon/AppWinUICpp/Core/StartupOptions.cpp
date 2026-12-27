@@ -102,6 +102,12 @@ namespace pmon::ui::services
         return paths;
     }
 
+    std::filesystem::path StartupOptions::CaptureDirectory() const
+    {
+        const auto base = FilesWorking ? std::filesystem::current_path() : KnownFolder(FOLDERID_Documents) / L"FluentPresentMon";
+        return base / L"Captures";
+    }
+
     StartupOptions StartupOptions::Parse(const std::vector<std::string>& args)
     {
         StartupOptions options;

@@ -581,7 +581,7 @@ void AppSession::ExploreFolder(std::string const& kind)
         }
         path = PathFromUtf8(blocklistPath_);
     } else if (kind == "captures") {
-        path = CaptureDirectory();
+        path = options_.CaptureDirectory();
     } else if (kind == "logs") {
         path = PathFromUtf8(options_.LogDirectory);
     } else {
@@ -664,8 +664,7 @@ ProcessEntry const* AppSession::SelectedProcess() const noexcept
 
 std::string AppSession::CaptureDirectory() const
 {
-    auto const base = options_.FilesWorking ? std::filesystem::current_path() : core::ConfigurationStore::DefaultDataDirectory();
-    return Utf8FromPath(base / "Captures");
+    return Utf8FromPath(options_.CaptureDirectory());
 }
 
 void AppSession::StateChanged(StateChangedHandler handler) { stateChanged_ = std::move(handler); }

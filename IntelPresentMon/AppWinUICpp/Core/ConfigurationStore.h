@@ -32,7 +32,6 @@ namespace pmon::ui::core
             const Preferences& preferences);
         void SaveLoadout(const std::filesystem::path& path, const LoadoutFile& file);
 
-        static std::string DefaultDataDirectory();
 
     private:
         void AtomicWrite(const std::filesystem::path& path, const std::string& content);

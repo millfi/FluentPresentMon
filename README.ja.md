@@ -4,6 +4,8 @@
 
 [Fluent PresentMon](https://github.com/millfi/FluentPresentMon) は [Intel PresentMon](https://github.com/GameTechDev/PresentMon) をもとに開発しています。**Lossless Scaling などを使ったときに、フレーム生成後の出力 FPS も計測できます。**
 
+[English](README.md) · [ビルド](BUILDING.ja.md) · [インストール](IntelPresentMon/PMInstaller/README.ja.md) · [問題を報告](https://github.com/millfi/FluentPresentMon/issues)
+
 外部フレーム生成ツールは、生成したフレームをゲームではなく自分のウィンドウに出力します。そのためゲームだけを計測しても、生成前のFPSしか分かりません。このフォークは、ゲームを覆っているウィンドウのプロセスも同時に計測します。
 
 ## Intel PresentMon からの主な変更
@@ -102,7 +104,42 @@ Lossless Scaling の計測では、`PresentRuntime` 列に `DXGI` と `Other` �
 
 GPU優先度を変えるのは、オーバーレイを描画する `PresentMon.exe` だけです。コンソール版はGPU優先度を変更しません。
 
+## 構成要素
+
+PresentMon は Windows 上のグラフィックスアプリケーションの性能を収集、分析するツール群です。CPU、GPU、ディスプレイのフレーム時間やレイテンシなどを計測し、DirectX、OpenGL、Vulkan、さまざまなハードウェア、デスクトップアプリと UWP アプリに対応しています。
+
+- `PresentData/` の **PresentMon Collection and Analysis library** は、[ETW](https://learn.microsoft.com/en-us/windows/win32/etw/event-tracing-portal) イベントの低レベルな収集と分析を行います。[PresentMonTraceConsumer.hpp](PresentData/PresentMonTraceConsumer.hpp) も参照してください。
+- `PresentMon/` の **PresentMon Console Application** は、対象アプリケーションのデータを CSV に記録する独立したコンソールです。[コンソールの説明](README-ConsoleApplication.md)を参照してください。
+- `IntelPresentMon/` の **PresentMon Service** は、フレームイベント分析と GPU の電力、温度、使用率などのハードウェアテレメトリを組み合わせ、PresentMon API を通じて提供します。[サービスの説明](README-Service.md)を参照してください。
+- `IntelPresentMon/` の **PresentMon Capture Application** は、サービスに接続する GUI です。オーバーレイにリアルタイムのグラフや数値を表示し、フレームごとの CSV を記録できます。[キャプチャアプリの説明](README-CaptureApplication.md)を参照してください。
+
+関連するツールには、[AMD OCAT](https://gpuopen.com/ocat/)、[CapFrameX](https://capframex.com/)、[Guru3D RTSS RivaTuner Statistics Server](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html)、[Microsoft PIX on Windows System Monitor](https://devblogs.microsoft.com/pix/system-monitor/)、[NVIDIA FrameView](https://www.nvidia.com/en-us/geforce/technologies/frameview/) があります。
+
+このフォークは [Fluent PresentMon の配布ページ](https://github.com/millfi/FluentPresentMon/releases)から入手するか、[ソースからビルド](BUILDING.ja.md)できます。[Intel の配布ページ](https://github.com/GameTechDev/PresentMon/releases)ではフォーク元のアプリが配布されています。
+
 ## 困ったとき
+
+このフォークの既知の問題は [Fluent PresentMon の Issues](https://github.com/millfi/FluentPresentMon/issues) を参照してください。
+
+### アクセスが拒否される
+
+コンソール版は独自のリアルタイム ETW セッションを開始します。管理者として実行するか、アカウントを「Performance Log Users」に追加してください。MSIX 版の GUI は LocalSystem サービスで計測します。パッケージのインストールには管理者権限が必要です。
+
+グループに追加するには、管理者として `compmgmt.msc` を実行し、「システム ツール」から「ローカル ユーザーとグループ」の「グループ」を開きます。「Performance Log Users」をダブルクリックし、「追加」からユーザーまたはグループを指定して「OK」を押します。変更を反映するためサインアウトして再度サインインしてください。
+
+管理者権限で実行しない場合、別のユーザーアカウントのプロセスや短時間で終了するプロセスの情報を完全に取得できないことがあります。その場合、コンソールと CSV には `<unknown>` と表示され、`--process_name` で名前を指定できません。
+
+### OpenGL と Vulkan のアプリケーションを分析する
+
+コンソールの `PresentRuntime` は DXGI と D3D9 以外を `Other` と表示します。OpenGL と Vulkan ではこの表示が一般的です。計測できる情報が限られるため、CPU 開始時刻の推定や、それに基づく `MsGPULatency` などの値の精度が下がることがあります。
+
+### ハードウェア アクセラレータ GPU スケジューリングが有効な場合
+
+ハードウェア アクセラレータ GPU スケジューリングは GPU イベントの時刻に影響することがあります。有効時と無効時の計測結果を比較する際は、GPU Busy と描画完了までのレイテンシの解釈に注意してください。現在のコンソールでは、それぞれ `MsGPUBusy` と `MsRenderPresentLatency` 列に対応します。
+
+### コンソールのリアルタイム記録を停止する
+
+`Ctrl+C` で記録を停止し、トレースセッションを終了します。強制終了後にセッションが残った場合は、[コンソールのセッション名](README-ConsoleApplication.md#trace-sessions)を参照してください。
 
 ### コンソール版でセッションを開始できない
 
@@ -122,4 +159,12 @@ fluent-presentmon-console.exe --session_name FluentGameCapture --terminate_exist
 
 ## ライセンス
 
-フォーク元と同じMITライセンスです。全文は [README.md](README.md#license) にあります。
+フォーク元と同じ MIT ライセンスです。以下はライセンス原文です。
+
+Copyright (C) 2017-2024 Intel Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

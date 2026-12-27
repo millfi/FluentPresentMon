@@ -452,6 +452,10 @@ namespace pmon::ui::tests
             const std::filesystem::path legacy = "package/TargetBlockList.txt";
             Expect(options.TargetBlocklistPaths() == std::vector<std::filesystem::path>{ "user/TargetBlockList.txt", bundled, legacy },
                 "Normal launch must check the user blocklist before the packaged and legacy paths.");
+            options.FallbackAppDataDirectory = "fallback";
+            Expect(options.TargetBlocklistPaths() == std::vector<std::filesystem::path>{
+                "user/TargetBlockList.txt", "fallback/TargetBlockList.txt", bundled, legacy },
+                "Packaged launch must check package LocalState before the unpackaged fallback blocklist.");
             options.FilesWorking = true;
             Expect(options.TargetBlocklistPaths() == std::vector<std::filesystem::path>{ bundled, legacy },
                 "Working mode must use only the bundled and legacy blocklists.");

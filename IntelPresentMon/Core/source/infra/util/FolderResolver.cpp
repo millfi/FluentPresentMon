@@ -1,6 +1,7 @@
 // Copyright (C) 2022 Intel Corporation
 // SPDX-License-Identifier: MIT
 #include "FolderResolver.h"
+#include "PackagedAppDataPath.h"
 #include <Core/source/win/WinAPI.h>
 #include <CommonUtilities/file/PathUtils.h>
 #include <ShlObj.h>
@@ -53,7 +54,9 @@ namespace p2c::infra::util
 				pmlog_error("Failed getting local app data path");
 				throw Except<Exception>();
 			}
-			const auto dir = std::format(L"{}\\{}", pPath, appPathSubdir);
+			const auto packageFamilyName = TryGetCurrentPackageFamilyName();
+			const auto dir = ResolveAppDataDirectory(pPath, appPathSubdir,
+				packageFamilyName ? std::optional<std::wstring_view>{ *packageFamilyName } : std::nullopt).wstring();
 			try {
 				std::filesystem::create_directories(dir);
 				appPath = dir;

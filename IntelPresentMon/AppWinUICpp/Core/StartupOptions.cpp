@@ -4,10 +4,12 @@
 
 #include <Windows.h>
 #include <ShlObj.h>
+#include <appmodel.h>
 
 #include <filesystem>
 #include <cctype>
 #include <algorithm>
+#include <optional>
 #include <stdexcept>
 #include <string_view>
 
@@ -49,6 +51,21 @@ namespace pmon::ui::services
             return output;
         }
 
+        std::optional<std::wstring> TryGetPackageFamilyName()
+        {
+            UINT32 length = 0;
+            const auto probe = GetCurrentPackageFamilyName(&length, nullptr);
+            if (probe != ERROR_INSUFFICIENT_BUFFER || length <= 1) {
+                return std::nullopt;
+            }
+            std::wstring familyName((size_t)length, L'\0');
+            if (GetCurrentPackageFamilyName(&length, familyName.data()) != ERROR_SUCCESS || length <= 1) {
+                return std::nullopt;
+            }
+            familyName.resize((size_t)length - 1);
+            return familyName;
+        }
+
         std::string Absolute(const std::string& value)
         {
             return ToUtf8(std::filesystem::absolute(std::filesystem::u8path(value)).lexically_normal().wstring());
@@ -75,6 +92,10 @@ namespace pmon::ui::services
         if (!FilesWorking) {
             const std::filesystem::path user{ std::u8string(AppDataDirectory.begin(), AppDataDirectory.end()) };
             paths.emplace_back(user / "TargetBlockList.txt");
+            if (!FallbackAppDataDirectory.empty() && FallbackAppDataDirectory != AppDataDirectory) {
+                const std::filesystem::path fallback{ std::u8string(FallbackAppDataDirectory.begin(), FallbackAppDataDirectory.end()) };
+                paths.emplace_back(fallback / "TargetBlockList.txt");
+            }
         }
         paths.emplace_back(install / "Blocklists" / "TargetBlockList.txt");
         paths.emplace_back(install / "TargetBlockList.txt");
@@ -151,7 +172,15 @@ namespace pmon::ui::services
         }
         else {
             options.DataDirectory = ToUtf8((KnownFolder(FOLDERID_Documents) / L"FluentPresentMon").wstring());
-            options.AppDataDirectory = ToUtf8((KnownFolder(FOLDERID_LocalAppData) / L"FluentPresentMon").wstring());
+            const auto localAppData = KnownFolder(FOLDERID_LocalAppData);
+            const auto unpackagedAppData = localAppData / L"FluentPresentMon";
+            if (const auto familyName = TryGetPackageFamilyName()) {
+                options.AppDataDirectory = ToUtf8((localAppData / L"Packages" / *familyName / L"LocalState").wstring());
+                options.FallbackAppDataDirectory = ToUtf8(unpackagedAppData.wstring());
+            }
+            else {
+                options.AppDataDirectory = ToUtf8(unpackagedAppData.wstring());
+            }
         }
         const auto executableDirectory = ExecutableDirectory();
         options.InstallDirectory = ToUtf8((Lowercase(ToUtf8(executableDirectory.filename().wstring())) == "ui"

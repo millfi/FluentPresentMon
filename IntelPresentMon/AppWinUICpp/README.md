@@ -54,9 +54,10 @@ The UI uses the existing cereal binary protocol. The kernel stages presets and
 the blocklist beside its executable for runtime use and installer packaging.
 
 The UI uses the first readable `TargetBlockList.txt` in the application data
-directory (normally `%LOCALAPPDATA%\FluentPresentMon`), the installation's
-`Blocklists` subdirectory, or the installation root, in that order.
-`--p2c-files-working` skips the application data directory.
+directory (`%LOCALAPPDATA%\Packages\<PackageFamilyName>\LocalState` when
+installed via MSIX, falling back to `%LOCALAPPDATA%\FluentPresentMon`), the
+installation's `Blocklists` subdirectory, or the installation root, in that
+order. `--p2c-files-working` skips the application data directories.
 
 ## Automatic targeting
 
@@ -102,7 +103,9 @@ replacement, and close behavior on a desktop with acrylic support.
 ## UI crash diagnostics
 
 UI actions are written synchronously as JSON Lines to
-`%LOCALAPPDATA%\FluentPresentMon\logs\PresentMonUI-actions-<pid>-<session>.jsonl`.
+`PresentMonUI-actions-<pid>-<session>.jsonl` inside the application log
+directory (`%LOCALAPPDATA%\Packages\<PackageFamilyName>\LocalState\logs` when
+installed via MSIX, or `%LOCALAPPDATA%\FluentPresentMon\logs` when unpackaged).
 The `--p2c-log-folder` override and isolated `--data-directory` runs use their
 selected log directory. This does not require ETW provider registration.
 The existing `PresentMonUI.log` continues to contain error and notification text.

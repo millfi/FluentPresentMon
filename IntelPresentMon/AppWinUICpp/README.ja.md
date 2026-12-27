@@ -29,7 +29,7 @@
 
 カーネルがオーバーレイレンダリング、テレメトリ、フレームキャプチャ、およびグローバルホットキーを所有します。UI は既存の cereal バイナリプロトコルを使用します。カーネルは実行時およびインストーラーパッケージング用に、プリセットとブロックリストを実行ファイルの隣にステージングします。
 
-UI はアプリデータフォルダー（通常は `%LOCALAPPDATA%\FluentPresentMon`）、インストール先の `Blocklists` フォルダー、インストール先直下の順に `TargetBlockList.txt` を探し、最初に読み込めたファイルを使用します。`--p2c-files-working` 指定時はアプリデータフォルダーを検索しません。
+UI はアプリデータフォルダー（MSIX インストール時は `%LOCALAPPDATA%\Packages\<PackageFamilyName>\LocalState`、続いてフォールバック先の `%LOCALAPPDATA%\FluentPresentMon`）、インストール先の `Blocklists` フォルダー、インストール先直下の順に `TargetBlockList.txt` を探し、最初に読み込めたファイルを使用します。`--p2c-files-working` 指定時はアプリデータフォルダーを検索しません。
 
 ## 自動ターゲティング
 
@@ -51,7 +51,7 @@ UI はアプリデータフォルダー（通常は `%LOCALAPPDATA%\FluentPresen
 
 ## UI クラッシュ診断
 
-UI アクションは JSON Lines 形式で `%LOCALAPPDATA%\FluentPresentMon\logs\PresentMonUI-actions-<pid>-<session>.jsonl` に同期的に書き込まれます。`--p2c-log-folder` による上書きや分離された `--data-directory` 実行では、選択されたログディレクトリが使用されます。これには ETW プロバイダー登録は不要です。既存の `PresentMonUI.log` には引き続きエラーおよび通知テキストが記録されます。
+UI アクションは JSON Lines 形式でアプリケーションのログディレクトリ（MSIX インストール時は `%LOCALAPPDATA%\Packages\<PackageFamilyName>\LocalState\logs`、非パッケージ実行時は `%LOCALAPPDATA%\FluentPresentMon\logs`）内の `PresentMonUI-actions-<pid>-<session>.jsonl` に同期的に書き込まれます。`--p2c-log-folder` による上書きや分離された `--data-directory` 実行では、選択されたログディレクトリが使用されます。これには ETW プロバイダー登録は不要です。既存の `PresentMonUI.log` には引き続きエラーおよび通知テキストが記録されます。
 
 各アクションレコードには UTC 時刻、単調増加するシーケンス番号、プロセス/スレッド ID、およびソースファイル/関数/行が含まれます。レコードはメニュー状態、ページ遷移、識別されたコントロールのクリック、旧値/新値を含む数値コミット、トグル、選択、色、および一般的なコマンドをカバーします。自由記述テキストコントロールでは内容ではなく ID とテキスト長のみを記録します。数値の保留入力は 128 文字に制限されます。これはアプリケーションのイベント証跡であり、すべてのキーボード入力や他アプリケーションの記録ではありません。
 

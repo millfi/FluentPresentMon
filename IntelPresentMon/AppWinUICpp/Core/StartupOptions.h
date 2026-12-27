@@ -17,6 +17,7 @@ namespace pmon::ui::services
         std::string MutexSuffix = DefaultMutexSuffix;
         std::string DataDirectory;
         std::string AppDataDirectory;
+        std::string FallbackAppDataDirectory;
         std::string InstallDirectory;
         std::string LogDirectory;
         bool EnableDevOptions = false;

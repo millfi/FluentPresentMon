@@ -74,11 +74,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1
 
 - Administrator privileges are required for the packaged LocalSystem service (`FluentPresentMonService`).
 - `Install.ps1` reuses already-installed compatible frameworks, deploys missing frameworks from `Dependencies\x64`, stops the packaged service during updates, installs the MSIX, and starts `FluentPresentMonService`.
-- Package identity (`Fluent.PresentMon`), service (`FluentPresentMonService`), pipes, service ETW session, shared memory, settings (`Documents\FluentPresentMon`), and logs (`%LOCALAPPDATA%\FluentPresentMon`) are isolated from upstream Intel PresentMon.
+- Package identity (`Fluent.PresentMon`), service (`FluentPresentMonService`), pipes, service ETW session, shared memory, settings (`Documents\FluentPresentMon`), and logs (`%LOCALAPPDATA%\Packages\<PackageFamilyName>\LocalState\logs` when installed via MSIX, or `%LOCALAPPDATA%\FluentPresentMon\logs` when unpackaged) are isolated from upstream Intel PresentMon.
 - `PresentMonService` does not create or write custom `HKLM` registry keys. `PresentMonAPI2Loader.dll` discovers `PresentMonAPI2.dll` from Windows' own `FluentPresentMonService` registration (`ImagePath`), which Windows deletes automatically when the MSIX is uninstalled.
 - The service session changed from `PMService` to `FluentPMService`. The console still defaults to `PresentMon`, shared with Intel's console. Use `--session_name` to isolate concurrent captures. Stopping a session by name can interrupt either console.
 - The [SDK](../../README-Service.md#getting-started) is always included under `SDK` in the package directory.
-- File system write virtualization is disabled so user settings (`Documents\FluentPresentMon`) and logs (`%LOCALAPPDATA%\FluentPresentMon`) survive uninstall.
+- Default MSIX write virtualization stays enabled (`unvirtualizedResources` is not requested). Packaged logs are written to `%LOCALAPPDATA%\Packages\<PackageFamilyName>\LocalState\logs` so they open directly in Explorer and are removed automatically on uninstall, while user settings and captures in `Documents\FluentPresentMon` survive uninstall.
 - Remove the app via Windows Settings or `Get-AppxPackage Fluent.PresentMon | Remove-AppxPackage`. Shared frameworks (`Microsoft.WindowsAppRuntime.2`, `Microsoft.VCLibs.140.00.UWPDesktop`) and any manually trusted self-signed development certificate remain installed after uninstall.
 
 ## Verification

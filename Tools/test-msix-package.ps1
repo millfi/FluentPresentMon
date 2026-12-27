@@ -96,9 +96,11 @@ try {
     $service = $manifest.SelectSingleNode('//*[local-name()="Service"]')
     Assert-Package ($null -ne $service -and $service.Name -eq 'FluentPresentMonService' -and $service.StartAccount -eq 'localSystem' -and $service.StartupType -eq 'auto') 'Service registration changed.'
     Assert-Package ($service.ParentNode.Executable -eq 'PresentMonService.exe') 'Service executable changed.'
-    foreach ($capability in @('runFullTrust', 'packagedServices', 'localSystemServices', 'unvirtualizedResources')) {
+    foreach ($capability in @('runFullTrust', 'packagedServices', 'localSystemServices')) {
         Assert-Package ($null -ne $manifest.SelectSingleNode("//*[local-name()='Capability' and @Name='$capability']")) "Missing capability: $capability"
     }
+    Assert-Package ($null -eq $manifest.SelectSingleNode("//*[local-name()='Capability' and @Name='unvirtualizedResources']")) 'Unexpected unvirtualizedResources capability.'
+    Assert-Package ($null -eq $manifest.SelectSingleNode('//*[local-name()="FileSystemWriteVirtualization" or local-name()="RegistryWriteVirtualization"]')) 'Unexpected write virtualization override.'
     Assert-Package ($null -eq $manifest.SelectSingleNode('//*[local-name()="Extension" and @Category="windows.eventTracing"]') -and
         $null -eq $manifest.SelectSingleNode('//*[local-name()="CustomCapability"]')) 'Unexpected ETW registration or custom capability.'
     foreach ($alias in @('fluent-presentmon.exe', 'fluent-presentmon-console.exe')) {

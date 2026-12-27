@@ -68,6 +68,19 @@ namespace pmon::ui::services
         }
     }
 
+    std::vector<std::filesystem::path> StartupOptions::TargetBlocklistPaths() const
+    {
+        const std::filesystem::path install{ std::u8string(InstallDirectory.begin(), InstallDirectory.end()) };
+        std::vector<std::filesystem::path> paths;
+        if (!FilesWorking) {
+            const std::filesystem::path user{ std::u8string(AppDataDirectory.begin(), AppDataDirectory.end()) };
+            paths.emplace_back(user / "TargetBlockList.txt");
+        }
+        paths.emplace_back(install / "Blocklists" / "TargetBlockList.txt");
+        paths.emplace_back(install / "TargetBlockList.txt");
+        return paths;
+    }
+
     StartupOptions StartupOptions::Parse(const std::vector<std::string>& args)
     {
         StartupOptions options;

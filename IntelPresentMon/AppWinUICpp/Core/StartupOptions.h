@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -21,5 +22,6 @@ namespace pmon::ui::services
         bool EnableDevOptions = false;
 
         static StartupOptions Parse(const std::vector<std::string>& args);
+        std::vector<std::filesystem::path> TargetBlocklistPaths() const;
     };
 }

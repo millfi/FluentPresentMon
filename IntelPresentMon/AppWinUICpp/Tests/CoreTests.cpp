@@ -443,6 +443,20 @@ namespace pmon::ui::tests
             }
         }
 
+        void TargetBlocklistSearchOrder()
+        {
+            services::StartupOptions options;
+            options.InstallDirectory = "package";
+            options.AppDataDirectory = "user";
+            const std::filesystem::path bundled = "package/Blocklists/TargetBlockList.txt";
+            const std::filesystem::path legacy = "package/TargetBlockList.txt";
+            Expect(options.TargetBlocklistPaths() == std::vector<std::filesystem::path>{ "user/TargetBlockList.txt", bundled, legacy },
+                "Normal launch must check the user blocklist before the packaged and legacy paths.");
+            options.FilesWorking = true;
+            Expect(options.TargetBlocklistPaths() == std::vector<std::filesystem::path>{ bundled, legacy },
+                "Working mode must use only the bundled and legacy blocklists.");
+        }
+
         void AutomaticTargetingAccumulatesTimedWindows()
         {
             using namespace std::chrono_literals;
@@ -495,5 +509,6 @@ int RunCoreTests()
         + RunTest(InvalidDocumentsAreRejected)
         + RunTest(AtomicPersistenceRetainsCorruptOriginalsAndLastValidBackup)
         + RunTest(NativeLaunchArgumentsAreParsedAndUnsupportedArgumentsRejected)
+        + RunTest(TargetBlocklistSearchOrder)
         + RunTest(AutomaticTargetingAccumulatesTimedWindows);
 }

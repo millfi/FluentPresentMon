@@ -53,6 +53,11 @@ The kernel owns overlay rendering, telemetry, frame capture, and global hotkeys.
 The UI uses the existing cereal binary protocol. The kernel stages presets and
 the blocklist beside its executable for runtime use and installer packaging.
 
+The UI uses the first readable `TargetBlockList.txt` in the application data
+directory (normally `%LOCALAPPDATA%\FluentPresentMon`), the installation's
+`Blocklists` subdirectory, or the installation root, in that order.
+`--p2c-files-working` skips the application data directory.
+
 ## Automatic targeting
 
 While enabled, automatic targeting selects the application with the largest sum

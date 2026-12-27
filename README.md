@@ -12,6 +12,19 @@ This fork uses [Intel PresentMon at the common ancestor](https://github.com/Game
 
 The capture fixes in this fork preserve display timing during DXGI and Windows Graphics Capture sessions, correct an NVIDIA timestamp offset and skip missing display intervals in dynamic FPS statistics.
 
+## Target blocklist
+
+The target blocklist excludes listed executables from the application selector and automatic targeting. The **Target blocklist** setting on the **Capture** page enables the filter and is on by default.
+
+To use a custom blocklist, create `%LOCALAPPDATA%\FluentPresentMon\TargetBlockList.txt` and list one executable name per line, including the `.exe` extension. The following is an example.
+
+```text
+dwm.exe
+chrome.exe
+```
+
+The custom file replaces the bundled blocklist. Include every executable you want to exclude, including entries from the [bundled list](IntelPresentMon/AppWinUICpp/Assets/BlockLists/TargetBlockList.txt) that you want to keep. When the custom file is absent, the bundled list is used. Restart Fluent PresentMon after creating or editing the file. Disabling the filter allows blocked applications to appear again.
+
 ## Components
 
 PresentMon is a set of tools to capture and analyze the high-level performance characteristics of graphics applications on Windows.  PresentMon traces key performance metrics such as the CPU, GPU, and Display frame durations and latencies; and works across different graphics API such as DirectX, OpenGL, and Vulkan, different hardware configurations, and for both desktop and UWP applications.

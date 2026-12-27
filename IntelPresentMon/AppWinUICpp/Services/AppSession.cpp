@@ -758,15 +758,7 @@ winrt::Windows::Foundation::IAsyncAction AppSession::StopCaptureAfterDelayAsync(
 
 void AppSession::LoadBlocklist()
 {
-    std::vector<std::filesystem::path> candidates;
-    if (options_.FilesWorking) {
-        candidates.emplace_back(PathFromUtf8(options_.InstallDirectory) / "BlockLists" / "TargetBlockList.txt");
-        candidates.emplace_back(PathFromUtf8(options_.InstallDirectory) / "TargetBlockList.txt");
-    } else {
-        candidates.emplace_back(PathFromUtf8(options_.AppDataDirectory) / "TargetBlockList.txt");
-        candidates.emplace_back(PathFromUtf8(options_.InstallDirectory) / "TargetBlockList.txt");
-    }
-    for (auto const& path : candidates) {
+    for (auto const& path : options_.TargetBlocklistPaths()) {
         std::ifstream file(path);
         if (!file) {
             continue;

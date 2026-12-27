@@ -1,0 +1,26 @@
+README.md
+  s_e467357422fa6f::t_6ca5315597bd3b 3-4,16-33
+  s_e467357422fa6f::t_ade9eafb127d58 52,89-90
+  s_e467357422fa6f::t_ef361671980f5d 15
+  s_e467357422fa6f::t_92b633b61a720e 64,66-69,164-173
+  s_e467357422fa6f::t_39eb5d0d908a99 48-51,53-63,65,70-88,91-93,150-163
+README.ja.md
+  s_e467357422fa6f::t_3b9fa12087bf60 7-8,107-119,122-143
+  s_e467357422fa6f::t_92b633b61a720e 162-170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "965c4f0df1d911ce1f019ac46c8731b5905ddc56",
+  "prompts": {},
+  "sessions": {
+    "s_e467357422fa6f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b686-e184-75e1-9734-41fa3b1b236b",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

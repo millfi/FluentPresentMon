@@ -1,0 +1,36 @@
+IntelPresentMon/AppWinUICpp/Core/StartupOptions.cpp
+  h_4a474869a69419 7,12,54-68,95-98,175-183
+IntelPresentMon/AppWinUICpp/Core/StartupOptions.h
+  h_4a474869a69419 20
+IntelPresentMon/AppWinUICpp/README.ja.md
+  h_4a474869a69419 32,54
+IntelPresentMon/AppWinUICpp/README.md
+  h_4a474869a69419 57-60,106-108
+IntelPresentMon/AppWinUICpp/Tests/CoreTests.cpp
+  h_4a474869a69419 455-458
+IntelPresentMon/Core/source/infra/util/FolderResolver.cpp
+  h_4a474869a69419 4,57-59
+IntelPresentMon/Core/source/infra/util/PackagedAppDataPath.h
+  h_4a474869a69419 1-38
+IntelPresentMon/PMInstaller/README.ja.md
+  h_4a474869a69419 77,81
+IntelPresentMon/PMInstaller/README.md
+  h_4a474869a69419 77,81
+IntelPresentMon/UnitTests/PackagedAppDataPathTests.cpp
+  h_4a474869a69419 1-46
+IntelPresentMon/UnitTests/UnitTests.vcxproj
+  h_4a474869a69419 111
+Tools/test-msix-package.ps1
+  h_4a474869a69419 99,102-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "091bc84f1699c174cde102fa2707d1bb784ffca6",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

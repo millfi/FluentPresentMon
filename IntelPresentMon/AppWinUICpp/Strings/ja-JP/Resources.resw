@@ -113,7 +113,6 @@
   <data name="Choose_a_hotkey" xml:space="preserve"><value>ホットキーを選択</value></data>
   <data name="Edit" xml:space="preserve"><value>編集</value></data>
 
-  <data name="Changes_apply_to_the_active_overlay_and_are_saved_automatically_" xml:space="preserve"><value>変更は現在のオーバーレイに適用され、自動的に保存されます。</value></data>
   <data name="Windowed_mode" xml:space="preserve"><value>ウィンドウモード</value></data>
   <data name="Display_widgets_in_a_standalone_window_instead_of_an_overlay_following_the_target_application_" xml:space="preserve"><value>対象アプリケーションに追従するオーバーレイではなく、独立したウィンドウにウィジェットを表示します。</value></data>
   <data name="Automatic_hide" xml:space="preserve"><value>自動非表示</value></data>
@@ -201,7 +200,6 @@
   <data name="Reset_preferences_" xml:space="preserve"><value>設定をリセットしますか?</value></data>
   <data name="All_current_preferences_and_keyboard_shortcuts_will_be_replaced_with_their_default_values_" xml:space="preserve"><value>現在の設定とキーボードショートカットをすべて既定値に置き換えます。</value></data>
   <data name="Confirm_preference_reset" xml:space="preserve"><value>設定リセットの確認</value></data>
-  <data name="PresentMon_performance_monitoring__powered_by_a_native_WinUI_3_interface_" xml:space="preserve"><value>ネイティブ WinUI 3 インターフェイスによる PresentMon パフォーマンス監視。</value></data>
   <data name="WinUI_3___Windows_App_SDK" xml:space="preserve"><value>WinUI 3 / Windows App SDK</value></data>
   <data name="Interface" xml:space="preserve"><value>インターフェイス</value></data>
   <data name="Native_Windows_controls_with_keyboard_and_screen_reader_support_" xml:space="preserve"><value>キーボードとスクリーンリーダーに対応したネイティブ Windows コントロール。</value></data>

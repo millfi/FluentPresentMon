@@ -113,7 +113,6 @@
   <data name="Choose_a_hotkey" xml:space="preserve"><value>Choose a hotkey</value></data>
   <data name="Edit" xml:space="preserve"><value>Edit</value></data>
 
-  <data name="Changes_apply_to_the_active_overlay_and_are_saved_automatically_" xml:space="preserve"><value>Changes apply to the active overlay and are saved automatically.</value></data>
   <data name="Windowed_mode" xml:space="preserve"><value>Windowed mode</value></data>
   <data name="Display_widgets_in_a_standalone_window_instead_of_an_overlay_following_the_target_application_" xml:space="preserve"><value>Display widgets in a standalone window instead of an overlay following the target application.</value></data>
   <data name="Automatic_hide" xml:space="preserve"><value>Automatic hide</value></data>
@@ -201,7 +200,6 @@
   <data name="Reset_preferences_" xml:space="preserve"><value>Reset preferences?</value></data>
   <data name="All_current_preferences_and_keyboard_shortcuts_will_be_replaced_with_their_default_values_" xml:space="preserve"><value>All current preferences and keyboard shortcuts will be replaced with their default values.</value></data>
   <data name="Confirm_preference_reset" xml:space="preserve"><value>Confirm preference reset</value></data>
-  <data name="PresentMon_performance_monitoring__powered_by_a_native_WinUI_3_interface_" xml:space="preserve"><value>PresentMon performance monitoring, powered by a native WinUI 3 interface.</value></data>
   <data name="WinUI_3___Windows_App_SDK" xml:space="preserve"><value>WinUI 3 / Windows App SDK</value></data>
   <data name="Interface" xml:space="preserve"><value>Interface</value></data>
   <data name="Native_Windows_controls_with_keyboard_and_screen_reader_support_" xml:space="preserve"><value>Native Windows controls with keyboard and screen reader support.</value></data>

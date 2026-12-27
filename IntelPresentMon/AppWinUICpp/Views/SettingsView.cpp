@@ -111,7 +111,6 @@ namespace pmon::ui::views
 
     void SettingsView::BuildOverlay(bool enableDevOptions)
     {
-        layout_.Children().Append(FormControls::Description("Changes apply to the active overlay and are saved automatically."));
         AddToggle("IndependentWindow", "Windowed mode",
             "Display widgets in a standalone window instead of an overlay following the target application.",
             preferences_.IndependentWindow, [this](bool value) { preferences_.IndependentWindow = value; });
@@ -346,7 +345,6 @@ namespace pmon::ui::views
 
     void SettingsView::BuildAbout(const AppInfo& appInfo)
     {
-        layout_.Children().Append(FormControls::Description("PresentMon performance monitoring, powered by a native WinUI 3 interface."));
         auto runtime = TextBlock{};
         runtime.Text(H("WinUI 3 / Windows App SDK"));
         runtime.IsTextSelectionEnabled(true);

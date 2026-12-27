@@ -1,0 +1,26 @@
+IntelPresentMon/AppWinUICpp/Services/AppSession.cpp
+  s_012575cdb1b1c5::t_7d13c794bee830 584,667
+IntelPresentMon/AppWinUICpp/Core/StartupOptions.cpp
+  s_012575cdb1b1c5::t_7d13c794bee830 105-108
+  s_012575cdb1b1c5::t_65a5e096545fcd 109-110
+IntelPresentMon/AppWinUICpp/Tests/CoreTests.cpp
+  s_012575cdb1b1c5::t_7d13c794bee830 425,437-438
+IntelPresentMon/AppWinUICpp/Core/StartupOptions.h
+  s_012575cdb1b1c5::t_7d13c794bee830 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a701a42ce5e7927f6090b758b79b320119f9b1f2",
+  "prompts": {},
+  "sessions": {
+    "s_012575cdb1b1c5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b6d5-b52e-7df2-9749-73eef0093f08",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

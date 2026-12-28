@@ -12,7 +12,8 @@
 
 [分岐時点の Intel 版](https://github.com/GameTechDev/PresentMon/tree/f57eb474371c635ff2be620c04ca47400ca1b81a) と比較しています。
 
-- 操作画面を CEF から WinUI 3 に変更し、自動選択では候補ごとに GPU Busy の時間を合計
+- 操作画面を CEF から WinUI 3 に変更
+- 概要 -> 自動選択 をONにすると常に5秒ごとにターゲットプロセスを自動選択するように
 - Intel 版の WiX インストーラーから Windows 11 x64 向け MSIX に移行し、GUI、コンソール、サービス、SDK を同梱
 - フレーム生成後のFPS、フレーム間隔、表示までの時間を計測
 - Lossless ScalingのDXGI/WGCキャプチャ中に、値が欠けたり0になったりする問題を修正

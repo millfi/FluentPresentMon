@@ -86,6 +86,32 @@ To iterate on the UI alone:
 
 Pass `-RunTests` to `build-ui-cpp.ps1` to run native core and protocol checks, backdrop smoke, and shell smoke checks. When directly building `KernelProcess.vcxproj`, `/p:SkipNativeGuiBuild=true` skips its WinUI build dependency. Use this only when the UI output is already staged or when testing headless commands.
 
+## Run the Debug build without installing it
+
+You can test the GUI alongside an installed copy of Fluent PresentMon. The Debug build stores its settings in `build\Debug\PreviewData` and runs the service temporarily as a child process.
+
+After building the Debug capture application, open PowerShell as administrator in the repository root and run the following commands.
+
+```powershell
+$id = "FpmPreview" + [guid]::NewGuid().ToString('N').Substring(0,10)
+
+New-Item -ItemType Directory -Force .\build\Debug\PreviewData\logs | Out-Null
+
+Start-Process -Verb RunAs `
+    -FilePath "$PWD\build\Debug\PresentMon.exe" `
+    -WorkingDirectory "$PWD\build\Debug" `
+    -ArgumentList @(
+        "--svc-as-child"
+        "--control-pipe \\.\pipe\$id"
+        "--shm-name-prefix Global\$id"
+        "--etw-session-name $id"
+        "--ui-mutex-name $id"
+        "--ui-data-directory `"$PWD\build\Debug\PreviewData`""
+        "--log-folder `"$PWD\build\Debug\PreviewData\logs`""
+        "--middleware-dll-path `"$PWD\build\Debug\PresentMonAPI2.dll`""
+    )
+```
+
 ## Install and run the MSIX
 
 For a signed MSIX, open Windows PowerShell 5.1 as administrator in the folder containing the package listed in `build\Release\MSIX\latest-package.txt` and run the installer.

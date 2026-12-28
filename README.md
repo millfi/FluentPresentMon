@@ -8,13 +8,12 @@ Fluent PresentMon measures game FPS and frame times on Windows, displays an over
 
 This fork uses [Intel PresentMon at the common ancestor](https://github.com/GameTechDev/PresentMon/tree/f57eb474371c635ff2be620c04ca47400ca1b81a) as the comparison point for the changes described here.
 
-- The capture application replaces Intel's CEF control panel with native WinUI 3. Automatic targeting ranks visible candidates by accumulated GPU Busy time. The settings include language and overlay GPU priority.
+- The capture application replaces Intel's CEF control panel with native WinUI 3.
+- Turn on **Automatic targeting** in **Overview** to have the app reassess the target process every five seconds.
 - The overlay can track a second process covering the game to estimate output rates after external frame generation. See [how the overlay selects the output](README-CaptureApplication.md#external-frame-generation).
 - A Windows 11 x64 MSIX replaces the WiX installer and includes the GUI, console, service and SDK. The service uses its own ETW session. The standalone console keeps Intel's default session name.
-
-The capture fixes in this fork prevent missing or zero values during Lossless Scaling DXGI and Windows Graphics Capture sessions, correct an NVIDIA display timestamp offset of about 430 seconds, and skip missing display intervals in dynamic FPS statistics instead of averaging them as zero milliseconds.
-
-The overlay z-order also adapts to the capture method. The interface supports Japanese and English, and includes a language setting.
+- The capture fixes in this fork prevent missing or zero values during Lossless Scaling DXGI and Windows Graphics Capture sessions, correct an NVIDIA display timestamp offset of about 430 seconds, and skip missing display intervals in dynamic FPS statistics instead of averaging them as zero milliseconds.
+- The overlay z-order also adapts to the capture method. Settings let you choose the overlay GPU priority and switch the interface between Japanese and English.
 
 ## Installation and launch
 

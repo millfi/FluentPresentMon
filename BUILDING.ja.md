@@ -84,7 +84,33 @@ UI のみを反復的にビルドするには：
 ```
 
 `build-ui-cpp.ps1` に `-RunTests` を渡すと、ネイティブコアおよびプロトコルチェック、バックドロップ・スモーク、およびシェル・スモークが実行されます。`KernelProcess.vcxproj` を直接ビルドする場合、`/p:SkipNativeGuiBuild=true` を指定すると WinUI ビルドの依存関係がスキップされます。これは、UI 出力が既にステージングされている場合や、ヘッドレスコマンドをテストする場合にのみ使用してください。
+## インストールせずに起動
+管理者権限で以下のように起動すると、
+```powershell
+$id = "FpmPreview" + [guid]::NewGuid().ToString('N').Substring(0,10)
 
+New-Item -ItemType Directory -Force .\build\Debug\PreviewData\logs | Out-Null
+
+Start-Process -Verb RunAs `
+    -FilePath "$PWD\build\Debug\PresentMon.exe" `
+    -WorkingDirectory "$PWD\build\Debug" `
+    -ArgumentList @(
+        "--svc-as-child"
+        "--control-pipe \\.\pipe\$id"
+        "--shm-name-prefix Global\$id"
+        "--etw-session-name $id"
+        "--ui-mutex-name $id"
+        "--ui-data-directory `"$PWD\build\Debug\PreviewData`""
+        "--log-folder `"$PWD\build\Debug\PreviewData\logs`""
+        "--middleware-dll-path `"$PWD\build\Debug\PresentMonAPI2.dll`""
+    )
+```
+- インストール不要
+- インストール版と同時起動可能
+- 設定は build\Debug\PreviewData に保存
+- サービスは子プロセスとして一時的に起動
+
+となるDebug版が起動します。インストールせずにGUIの動作確認ができます。
 ## MSIX のインストールと実行
 
 署名済み MSIX の場合は、`build\Release\MSIX\latest-package.txt` に記載されたパッケージのあるフォルダーで、管理者権限の Windows PowerShell 5.1 から実行します。

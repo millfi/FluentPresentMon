@@ -1,0 +1,32 @@
+README.md
+  s_984a6665309d51::t_0ade026778a0f7 11-12
+  h_4a474869a69419 15-16
+README.ja.md
+  h_4a474869a69419 15-16
+BUILDING.ja.md
+  h_4a474869a69419 87-111,113
+BUILDING.md
+  s_984a6665309d51::t_0ade026778a0f7 89-97,99,113-114
+  h_4a474869a69419 98,100-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6b202f1e7311512e1a7868552af04a7d45ab70e0",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  },
+  "sessions": {
+    "s_984a6665309d51": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b73c-d4c4-7f23-ab32-e452105fdb39",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

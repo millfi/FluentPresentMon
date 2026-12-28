@@ -1,0 +1,14 @@
+Version.props
+  h_4a474869a69419 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a3ed5ba53e6b438ef9abf6c276fa6746859e3fd5",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

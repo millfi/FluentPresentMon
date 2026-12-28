@@ -224,8 +224,9 @@
   <data name="Line" xml:space="preserve"><value>折れ線</value></data>
   <data name="Histogram" xml:space="preserve"><value>ヒストグラム</value></data>
   <data name="Add_metric_series" xml:space="preserve"><value>メトリック系列を追加</value></data>
-  <data name="Graph_settings" xml:space="preserve"><value>グラフ設定</value></data>
-  <data name="Readout_settings" xml:space="preserve"><value>テキスト表示の設定</value></data>
+  <data name="Loadout_Configuration" xml:space="preserve"><value>構成の設定</value></data>
+  <data name="Detailed_Graph_Configuration" xml:space="preserve"><value>グラフの詳細設定</value></data>
+  <data name="Detailed_Readout_Configuration" xml:space="preserve"><value>テキスト表示の詳細設定</value></data>
   <data name="Series__0_" xml:space="preserve"><value>系列 {0}</value></data>
   <data name="Remove_series__0_" xml:space="preserve"><value>系列 {0} を削除</value></data>
   <data name="Find_a_metric" xml:space="preserve"><value>メトリックを検索</value></data>

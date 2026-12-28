@@ -224,8 +224,9 @@
   <data name="Line" xml:space="preserve"><value>Line</value></data>
   <data name="Histogram" xml:space="preserve"><value>Histogram</value></data>
   <data name="Add_metric_series" xml:space="preserve"><value>Add metric series</value></data>
-  <data name="Graph_settings" xml:space="preserve"><value>Graph settings</value></data>
-  <data name="Readout_settings" xml:space="preserve"><value>Readout settings</value></data>
+  <data name="Loadout_Configuration" xml:space="preserve"><value>Loadout Configuration</value></data>
+  <data name="Detailed_Graph_Configuration" xml:space="preserve"><value>Detailed Graph Configuration</value></data>
+  <data name="Detailed_Readout_Configuration" xml:space="preserve"><value>Detailed Readout Configuration</value></data>
   <data name="Series__0_" xml:space="preserve"><value>Series {0}</value></data>
   <data name="Remove_series__0_" xml:space="preserve"><value>Remove series {0}</value></data>
   <data name="Find_a_metric" xml:space="preserve"><value>Find a metric</value></data>

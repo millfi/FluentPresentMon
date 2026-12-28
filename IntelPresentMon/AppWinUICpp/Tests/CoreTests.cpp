@@ -331,10 +331,12 @@ namespace pmon::ui::tests
             auto source = LoadoutDocument::FromWidgets({ graph });
             auto root = Json::parse(LoadoutDocument::Serialize(source));
             root["signature"]["version"] = "0.13.0";
+            root["widgets"][0]["metrics"][0]["axisAffinity"] = (int)AxisAffinity::Right;
             root["widgets"][0]["metrics"][0]["labelIncludeDeviceId"] = true;
             root["widgets"][0]["metrics"][0]["metric"]["desiredUnitId"] = 999;
             const auto migrated = LoadoutDocument::Parse(root.dump(), intro, preferences);
             const auto& line = migrated.Widgets[0]->Metrics[0];
+            Expect(line.AxisAffinity == AxisAffinity::Left, "The first graph series must use the left axis.");
             Expect(line.Metric.DeviceId == 65536 && line.Metric.StatId == 0,
                 "CPU loadout migration failed.");
             Expect(line.Metric.DesiredUnitId == 6 && migrated.Widgets[0]->LabelIncludeDeviceId,

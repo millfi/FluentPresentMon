@@ -87,10 +87,23 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <StackPanel Spacing="6">
-                    <TextBlock x:Name="PageTitle" x:Uid="PageTitle" Text="Overview" Style="{ThemeResource TitleTextBlockStyle}"
+                <Grid>
+                    <TextBlock TextTrimming="CharacterEllipsis" x:Name="PageTitle" x:Uid="PageTitle" Text="Overview" Style="{ThemeResource TitleTextBlockStyle}"
                                AutomationProperties.HeadingLevel="Level1" />
-                </StackPanel>
+                    <BreadcrumbBar x:Name="WidgetBreadcrumb" Visibility="Collapsed" Margin="-1,-3,0,-3"
+                                   AutomationProperties.AutomationId="WidgetBreadcrumb"
+                                   AutomationProperties.HeadingLevel="Level1">
+                        <BreadcrumbBar.Resources>
+                            <x:Double x:Key="BreadcrumbBarChevronFontSize">16</x:Double>
+                            <Thickness x:Key="BreadcrumbBarChevronPadding">8,0</Thickness>
+                        </BreadcrumbBar.Resources>
+                        <BreadcrumbBar.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Style="{ThemeResource TitleTextBlockStyle}" />
+                            </DataTemplate>
+                        </BreadcrumbBar.ItemTemplate>
+                    </BreadcrumbBar>
+                </Grid>
                 <InfoBar x:Name="ConnectionNotice" Grid.Row="1" IsClosable="False"
                          Severity="Informational" AutomationProperties.AutomationId="ConnectionStatus" />
                 <InfoBar x:Name="Notice" Grid.Row="2" IsOpen="False" IsClosable="True"

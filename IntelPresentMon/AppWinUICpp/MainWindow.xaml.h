@@ -85,6 +85,7 @@ private:
     std::unique_ptr<pmon::ui::views::LoadoutView> loadoutView_;
     std::unique_ptr<pmon::ui::views::SettingsView> settingsView_;
     void* windowHandle_ = nullptr;
+    int settingsWidgetKey_ = 0;
     winrt::hstring section_ = L"Overview";
     bool initialized_ = false;
     bool updating_ = false;
@@ -100,6 +101,7 @@ private:
     winrt::Microsoft::UI::Xaml::Controls::ToggleSwitch showOverlay_{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::AppBarButton captureButton_{ nullptr };
     winrt::Microsoft::UI::Xaml::Controls::AppBarButton clearTargetButton_{ nullptr };
+    winrt::Windows::Foundation::Collections::IObservableVector<winrt::Windows::Foundation::IInspectable> breadcrumbItems_{ nullptr };
     std::vector<std::pair<int, winrt::Microsoft::UI::Xaml::Controls::Button>> hotkeyButtons_;
     winrt::Microsoft::UI::Windowing::AppWindow appWindow_{ nullptr };
     winrt::event_token appWindowClosingToken_{};

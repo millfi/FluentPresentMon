@@ -12,7 +12,6 @@
 #include <memory>
 #include <optional>
 #include <string>
-#include <unordered_set>
 #include <vector>
 
 namespace pmon::ui::core
@@ -36,7 +35,9 @@ namespace pmon::ui::views
     public:
         using AsyncCallback = std::function<winrt::Windows::Foundation::IAsyncAction()>;
 
-        LoadoutView(std::shared_ptr<services::AppSession> session, AsyncCallback load, AsyncCallback save);
+        using ShowSettings = std::function<void(int, const winrt::hstring&, const winrt::Microsoft::UI::Xaml::UIElement&)>;
+        LoadoutView(std::shared_ptr<services::AppSession> session, AsyncCallback load, AsyncCallback save, ShowSettings showSettings);
+        void RestoreWidget(int key);
 
         winrt::Microsoft::UI::Xaml::UIElement Element() const;
 
@@ -50,14 +51,16 @@ namespace pmon::ui::views
         {
             Border Host;
             uint32_t Index;
-            winrt::Microsoft::UI::Xaml::Controls::TextBlock Title{ nullptr };
             winrt::Microsoft::UI::Xaml::Controls::Button Up{ nullptr }, Down{ nullptr };
         };
         Border CreateCard(int key, uint32_t index);
         void UpdatePosition(uint32_t index);
         void BuildWidget(const std::shared_ptr<core::Widget>& widget);
         void UpdateSummary();
-        UIElement BuildSeries(const std::shared_ptr<core::Widget>& widget, int lineKey, int lineIndex);
+        void BuildSeries(const Grid& rowGrid, const std::shared_ptr<core::Widget>& widget, int lineIndex,
+            const std::vector<UIElement>& types, const UIElement& actions);
+        std::vector<UIElement> MetricOptions(const std::shared_ptr<core::Widget>& widget, int lineKey);
+        void OpenSettings(const std::shared_ptr<core::Widget>& widget);
         UIElement BuildDetails(const std::shared_ptr<core::Widget>& widget);
         UIElement BuildRange(const std::shared_ptr<core::Widget>& owner, const std::string& id,
             const std::string& title, const std::string& description, std::vector<double> values,
@@ -67,7 +70,7 @@ namespace pmon::ui::views
         UIElement ColorSetting(const std::string& id, const std::string& title, const core::RgbaColor& color,
             std::function<void(core::RgbaColor)> setValue);
         UIElement Color(const std::string& id, const std::string& title, const core::RgbaColor& color,
-            std::function<void(core::RgbaColor)> setValue);
+            std::function<void(core::RgbaColor)> setValue, bool previewOnly = false);
 
         void AddWidget(bool graph);
         void ChangeType(const std::shared_ptr<core::Widget>& widget, bool graph);
@@ -94,7 +97,7 @@ namespace pmon::ui::views
         static core::RgbaColor FromColor(winrt::Windows::UI::Color color);
 
         std::shared_ptr<services::AppSession> session_;
-        std::unordered_set<int> expandedWidgets_;
+        ShowSettings showSettings_;
         Grid root_{ nullptr };
         winrt::Microsoft::UI::Xaml::Controls::ListView list_{ nullptr };
         winrt::Microsoft::UI::Xaml::Controls::TextBlock summary_{ nullptr };

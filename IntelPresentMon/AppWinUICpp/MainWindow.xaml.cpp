@@ -26,12 +26,15 @@
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Microsoft.UI.Xaml.Media.h>
 #include <winrt/Microsoft.UI.Xaml.Input.h>
+#include <winrt/Microsoft.UI.Xaml.Hosting.h>
+#include <winrt/Windows.UI.ViewManagement.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Storage.Pickers.h>
 
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -52,6 +55,21 @@ using namespace Windows::Foundation::Collections;
 using namespace Windows::Storage::Pickers;
 
 namespace {
+
+void SlideLoadoutPage(Grid const& host, bool returning)
+{
+    if (!Windows::UI::ViewManagement::UISettings{}.AnimationsEnabled()) return;
+    using Hosting::ElementCompositionPreview;
+    ElementCompositionPreview::SetIsTranslationEnabled(host, true);
+    const auto visual = ElementCompositionPreview::GetElementVisual(host);
+    const auto compositor = visual.Compositor();
+    const auto easing = compositor.CreateCubicBezierEasingFunction({ 0.2f, 0.f }, { 0.f, 1.f });
+    const auto slide = compositor.CreateVector3KeyFrameAnimation();
+    slide.Duration(std::chrono::milliseconds(150));
+    slide.InsertKeyFrame(0.f, { returning ? 64.f : -64.f, 0.f, 0.f });
+    slide.InsertKeyFrame(1.f, { 0.f, 0.f, 0.f }, easing);
+    visual.StartAnimation(L"Translation", slide);
+}
 
 hstring ToHString(std::string const& value)
 {
@@ -79,7 +97,9 @@ void ApplyControlFont()
 void ApplyHeaderFont(DependencyObject const& element)
 {
     if (auto text = element.try_as<TextBlock>()) {
-        text.FontFamily(FontFamily{ Local("Navigation.FontFamily") });
+        if (!std::wstring_view{ text.FontFamily().Source() }.starts_with(L"Segoe Fluent Icons")) {
+            text.FontFamily(FontFamily{ Local("Navigation.FontFamily") });
+        }
         return;
     }
     for (int i = 0; i < VisualTreeHelper::GetChildrenCount(element); ++i) {
@@ -301,7 +321,57 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
     }
     co_await navigate(L"Other", Local("Other"));
     co_await navigate(L"About", Local("About"));
-    co_await navigate(L"Loadout", Local("Loadout"));
+    auto const expectedTitlePos = PageTitle().TransformToVisual(Root()).TransformPoint({ 0.f, 0.f });
+    co_await navigate(L"Loadout", Local("Loadout Configuration"));
+    auto findBreadcrumbText = [this](hstring const& label) {
+        auto bar = WidgetBreadcrumb();
+        bar.UpdateLayout();
+        auto find = [&label](auto const& self, DependencyObject const& node) -> TextBlock {
+            if (auto text = node.try_as<TextBlock>(); text && text.Text() == label) return text;
+            for (int i = 0; i < VisualTreeHelper::GetChildrenCount(node); ++i) {
+                if (auto text = self(self, VisualTreeHelper::GetChild(node, i))) return text;
+            }
+            return nullptr;
+        };
+        auto text = find(find, bar);
+        if (!text) throw hresult_error(E_FAIL, L"Breadcrumb label not found: " + label);
+        return text;
+    };
+    auto checkBreadcrumbTitle = [&](TextBlock const& text) {
+        if (text.FontSize() != titleSize || text.FontWeight().Weight != titleWeight) {
+            throw hresult_error(E_FAIL, L"Breadcrumb typography does not match PageTitle.");
+        }
+        auto const pos = text.TransformToVisual(Root()).TransformPoint({ 0.f, 0.f });
+        if (std::abs(pos.X - expectedTitlePos.X) > 1.f || std::abs(pos.Y - expectedTitlePos.Y) > 1.f) {
+            throw hresult_error(E_FAIL, L"Breadcrumb title position shifted relative to PageTitle: got (" +
+                to_hstring(pos.X) + L", " + to_hstring(pos.Y) + L") expected (" +
+                to_hstring(expectedTitlePos.X) + L", " + to_hstring(expectedTitlePos.Y) + L").");
+        }
+    };
+    checkBreadcrumbTitle(findBreadcrumbText(Local("Loadout Configuration")));
+    auto returnToLoadout = [this, &findBreadcrumbText, &checkBreadcrumbTitle](hstring const& title) {
+        auto bar = WidgetBreadcrumb();
+        bar.UpdateLayout();
+        auto path = bar.ItemsSource().as<IVector<IInspectable>>();
+        if (path.Size() != 2 || unbox_value<hstring>(path.GetAt(0)) != Local("Loadout Configuration") ||
+            unbox_value<hstring>(path.GetAt(1)) != title) {
+            throw hresult_error(E_FAIL, L"Unexpected widget configuration path.");
+        }
+        checkBreadcrumbTitle(findBreadcrumbText(Local("Loadout Configuration")));
+        auto detailText = findBreadcrumbText(title);
+        if (detailText.FontSize() != PageTitle().FontSize()) {
+            throw hresult_error(E_FAIL, L"Detail breadcrumb typography does not match PageTitle.");
+        }
+        auto findParent = [](auto const& self, DependencyObject const& node) -> BreadcrumbBarItem {
+            if (auto item = node.try_as<BreadcrumbBarItem>(); item && item.Content().try_as<hstring>() == Local("Loadout Configuration")) return item;
+            for (int i = 0; i < VisualTreeHelper::GetChildrenCount(node); ++i) {
+                if (auto item = self(self, VisualTreeHelper::GetChild(node, i))) return item;
+            }
+            return nullptr;
+        };
+        InvokeControl(findParent(findParent, bar));
+        checkBreadcrumbTitle(findBreadcrumbText(Local("Loadout Configuration")));
+    };
     co_await waitFor(L"LoadoutSummary");
     auto list = (co_await waitFor(L"WidgetList")).as<ListView>();
     const auto initialCount = list.Items().Size();
@@ -326,15 +396,40 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
     }
     if (!metric.Items().Size()) throw hresult_error(E_FAIL, L"The metric picker did not populate on focus.");
     metric.IsSuggestionListOpen(false);
+    const auto graphId = to_hstring(graph->Key);
+    const auto firstId = graphId + L"_" + to_hstring(graph->Metrics.front().Key);
+    auto swatch = (co_await waitFor(L"LineColor_" + firstId)).as<Button>();
+    if (swatch.Content().as<StackPanel>().Children().Size() != 1 ||
+        FindByAutomationId(Root(), L"RightAxis_" + firstId) || FindByAutomationId(Root(), L"RemoveSeries_" + firstId)) {
+        throw hresult_error(E_FAIL, L"Unexpected first series controls.");
+    }
+    InvokeControl(co_await waitFor(L"AddSeries_" + graphId));
+    co_await resume_after(std::chrono::milliseconds(50));
+    co_await pmon::ui::ResumeForeground{dispatcher};
+    if (graph->Metrics.size() != 2) throw hresult_error(E_FAIL, L"Add series failed.");
+    const auto secondId = graphId + L"_" + to_hstring(graph->Metrics.back().Key);
+    auto axis = (co_await waitFor(L"RightAxis_" + secondId)).as<ToggleSwitch>();
+    axis.IsOn(true);
+    if (graph->Metrics.back().AxisAffinity != pmon::ui::core::AxisAffinity::Right) {
+        throw hresult_error(E_FAIL, L"Right axis assignment failed.");
+    }
+    InvokeControl(co_await waitFor(L"RemoveSeries_" + secondId));
+    co_await resume_after(std::chrono::milliseconds(50));
+    co_await pmon::ui::ResumeForeground{dispatcher};
+    if (graph->Metrics.size() != 1) throw hresult_error(E_FAIL, L"Remove series failed.");
+    InvokeControl(co_await waitFor(L"Details_" + graphId));
+    co_await waitFor(L"GraphHeight_" + graphId);
+    returnToLoadout(Local("Detailed Graph Configuration"));
+    co_await waitFor(L"WidgetList");
     InvokeControl(co_await waitFor(L"AddReadout"));
     co_await resume_after(std::chrono::milliseconds(50));
     co_await pmon::ui::ResumeForeground{dispatcher};
     if (session_->Widgets().size() != initialCount + 2) throw hresult_error(E_FAIL, L"Add readout failed.");
     const auto readout = session_->Widgets().back();
     const auto host = list.Items().GetAt(initialCount + 1).as<Border>();
-    auto readoutSettings = (co_await waitFor(L"Details_" + to_hstring(readout->Key))).as<Expander>();
-    readoutSettings.IsExpanded(true);
-    auto editor = co_await waitFor(L"ReadoutFontSize_" + to_hstring(readout->Key));
+    InvokeControl(co_await waitFor(L"Details_" + to_hstring(readout->Key)));
+    co_await waitFor(L"ReadoutFontSize_" + to_hstring(readout->Key));
+    if (FindByAutomationId(Root(), L"WidgetList")) throw hresult_error(E_FAIL, L"Settings must replace the widget list.");
     {
         auto button = (co_await waitFor(L"ReadoutFontColor_" + to_hstring(readout->Key))).as<Button>();
         auto flyout = button.Flyout().as<Flyout>();
@@ -351,13 +446,14 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
     }
     checkFonts(checkFonts, Root());
     if (!mismatches.empty()) throw hresult_error(E_FAIL, L"Unexpected Japanese fonts: " + mismatches);
+    returnToLoadout(Local("Detailed Readout Configuration"));
+    co_await waitFor(L"WidgetList");
     InvokeControl(co_await waitFor(L"MoveUp_" + to_hstring(readout->Key)));
     co_await resume_after(std::chrono::milliseconds(50));
     co_await pmon::ui::ResumeForeground{dispatcher};
     list.ScrollIntoView(host, ScrollIntoViewAlignment::Leading);
-    auto movedEditor = co_await waitFor(L"ReadoutFontSize_" + to_hstring(readout->Key));
-    if (session_->Widgets().at(initialCount) != readout || list.Items().GetAt(initialCount) != host || movedEditor != editor) {
-        throw hresult_error(E_FAIL, L"Reordering must move the widget and preserve its expanded editor.");
+    if (session_->Widgets().at(initialCount) != readout || list.Items().GetAt(initialCount) != host) {
+        throw hresult_error(E_FAIL, L"Reordering must preserve the widget after returning from settings.");
     }
     co_await resume_after(std::chrono::milliseconds(500));
     co_await pmon::ui::ResumeForeground{dispatcher};
@@ -409,6 +505,21 @@ void MainWindow::Initialize(pmon::ui::services::StartupOptions const& options)
         pmon::ui::localization::LoadLanguagePreference(std::filesystem::u8path(options.DataDirectory)));
     ApplyControlFont();
     InitializeComponent();
+    breadcrumbItems_ = single_threaded_observable_vector<IInspectable>();
+    WidgetBreadcrumb().ItemsSource(breadcrumbItems_);
+    WidgetBreadcrumb().ItemClicked([this](auto const&, BreadcrumbBarItemClickedEventArgs const& args) {
+        if (!loadoutView_ || args.Index() != 0 || !breadcrumbItems_ || breadcrumbItems_.Size() < 2) return;
+        pmon::ui::views::FormControls::CommitPendingNumbers(ContentHost());
+        ContentHost().Children().Clear();
+        while (breadcrumbItems_.Size() > 1) breadcrumbItems_.RemoveAtEnd();
+        ContentHost().Children().Append(loadoutView_->Element());
+        loadoutView_->RestoreWidget(settingsWidgetKey_);
+        SlideLoadoutPage(ContentHost(), true);
+        ContentHost().UpdateLayout();
+        if (auto gear = FindByAutomationId(ContentHost(), L"Details_" + to_hstring(settingsWidgetKey_)).try_as<Button>()) {
+            gear.Focus(FocusState::Programmatic);
+        }
+    });
     NavSettingsHeader().Loaded([](IInspectable const& sender, RoutedEventArgs const&) {
         ApplyHeaderFont(sender.as<DependencyObject>());
     });
@@ -580,12 +691,22 @@ void MainWindow::RenderView()
     pmon::ui::views::FormControls::CommitPendingNumbers(ContentHost());
     if (settingsView_) settingsView_->Deactivate();
     ContentHost().Children().Clear();
+    WidgetBreadcrumb().Visibility(Visibility::Collapsed);
     loadoutView_.reset();
     settingsView_.reset();
 
-    PageTitle().Text(section_ == L"Data" ? Local("Data processing") : Local(ToString(section_)));
+    PageTitle().Visibility(Visibility::Visible);
+    PageTitle().Text(section_ == L"Loadout" ? Local("Loadout Configuration") :
+        section_ == L"Data" ? Local("Data processing") : Local(ToString(section_)));
 
     if (section_ == L"Loadout") {
+        breadcrumbItems_.Clear();
+        breadcrumbItems_.Append(box_value(Local("Loadout Configuration")));
+        PageTitle().Visibility(Visibility::Collapsed);
+        auto bar = WidgetBreadcrumb();
+        bar.Visibility(Visibility::Visible);
+        bar.UpdateLayout();
+        ApplyHeaderFont(bar);
         auto weak = get_weak();
         loadoutView_ = std::make_unique<pmon::ui::views::LoadoutView>(session_,
             [weak]() -> IAsyncAction {
@@ -593,6 +714,28 @@ void MainWindow::RenderView()
             },
             [weak]() -> IAsyncAction {
                 if (auto self = weak.get()) co_await self->ExportLoadoutAsync();
+            },
+            [weak](int key, const hstring& title, const UIElement& settings) {
+                if (auto self = weak.get()) {
+                    const auto entering = self->breadcrumbItems_.Size() < 2;
+                    self->settingsWidgetKey_ = key;
+                    self->ContentHost().Children().Clear();
+                    self->SetContent(settings);
+                    if (entering) {
+                        self->breadcrumbItems_.Append(box_value(title));
+                        auto bar = self->WidgetBreadcrumb();
+                        bar.UpdateLayout();
+                        ApplyHeaderFont(bar);
+                        bar.Focus(FocusState::Programmatic);
+                        SlideLoadoutPage(self->ContentHost(), false);
+                    }
+                    else if (unbox_value<hstring>(self->breadcrumbItems_.GetAt(1)) != title) {
+                        self->breadcrumbItems_.SetAt(1, box_value(title));
+                        auto bar = self->WidgetBreadcrumb();
+                        bar.UpdateLayout();
+                        ApplyHeaderFont(bar);
+                    }
+                }
             });
         ContentHost().Children().Append(loadoutView_->Element());
     }
@@ -1064,6 +1207,7 @@ void MainWindow::ApplyLanguageResources()
     ConnectionNotice().FontFamily(PageContent().FontFamily());
     Notice().FontFamily(PageContent().FontFamily());
     PageTitle().FontFamily(PageContent().FontFamily());
+    WidgetBreadcrumb().FontFamily(PageContent().FontFamily());
     AppearanceLabel().FontFamily(PageContent().FontFamily());
     AppearanceSelector().FontFamily(PageContent().FontFamily());
     ProcessStatus().FontFamily(font("ProcessStatus.FontFamily"));

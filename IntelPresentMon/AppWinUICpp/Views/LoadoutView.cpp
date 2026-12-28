@@ -151,8 +151,8 @@ namespace pmon::ui::views
         }
     }
 
-    LoadoutView::LoadoutView(std::shared_ptr<services::AppSession> session, AsyncCallback load, AsyncCallback save)
-        : session_{ std::move(session) }
+    LoadoutView::LoadoutView(std::shared_ptr<services::AppSession> session, AsyncCallback load, AsyncCallback save, ShowSettings showSettings)
+        : session_{ std::move(session) }, showSettings_{ std::move(showSettings) }
     {
         root_ = Grid{};
         root_.RowSpacing(12.0);
@@ -280,8 +280,8 @@ namespace pmon::ui::views
         const auto& widget = widgets[index];
         auto& card = cards_.at(widget->Key);
         card.Index = index;
-        if (!card.Title) return;
-        card.Title.Text(to_hstring(index + 1) + L". " + Text(WidgetTitle(*widget)));
+        if (!card.Up) return;
+        AutomationProperties::SetName(card.Host, to_hstring(index + 1) + L". " + Text(WidgetTitle(*widget)));
         card.Up.IsEnabled(index > 0);
         card.Down.IsEnabled(index + 1 < widgets.size());
     }
@@ -301,16 +301,6 @@ namespace pmon::ui::views
 
         StackPanel content;
         content.Spacing(14.0);
-        Grid header;
-        header.ColumnSpacing(12.0);
-        header.ColumnDefinitions().Append(StarColumn());
-        header.ColumnDefinitions().Append(AutoColumn());
-        auto title = state.Title = TextBlock{};
-        title.FontSize(18.0);
-        title.FontWeight(Microsoft::UI::Text::FontWeights::SemiBold());
-        title.TextTrimming(TextTrimming::CharacterEllipsis);
-        title.VerticalAlignment(VerticalAlignment::Center);
-        header.Children().Append(title);
         StackPanel actions;
         actions.Orientation(Orientation::Horizontal);
         actions.Spacing(4.0);
@@ -321,10 +311,6 @@ namespace pmon::ui::views
         UpdatePosition(state.Index);
         actions.Children().Append(IconButton("RemoveWidget_" + std::to_string(widget->Key), "Remove widget", Symbol::Delete,
             events_.Guard([this, widget] { RemoveWidget(widget); })));
-        Grid::SetColumn(actions, 1);
-        header.Children().Append(actions);
-        content.Children().Append(header);
-
         std::vector<std::string> typeChoices{ "Readout" };
         const auto* firstMetric = widget->Metrics.empty() ? nullptr : FindMetric(widget->Metrics.front().Metric.MetricId);
         if (!firstMetric || firstMetric->Numeric) {
@@ -347,13 +333,12 @@ namespace pmon::ui::views
                     BuildWidget(widget);
                 }))));
         }
-        content.Children().Append(Fields(typeFields, 2));
-
-        for (size_t lineIndex = 0; lineIndex < widget->Metrics.size(); ++lineIndex) {
-            content.Children().Append(BuildSeries(widget, widget->Metrics[lineIndex].Key, (int)lineIndex));
-        }
+        actions.VerticalAlignment(VerticalAlignment::Bottom);
+        actions.Children().InsertAt(0, GlyphButton("Details_" + std::to_string(widget->Key),
+            isGraph ? "Detailed Graph Configuration" : "Detailed Readout Configuration", L"\xE713",
+            events_.Guard([this, widget] { OpenSettings(widget); })));
         if (const auto graph = std::dynamic_pointer_cast<core::Graph>(widget); graph && graph->GraphType.Name == "Line") {
-            auto add = FormControls::ActionButton("AddSeries_" + std::to_string(widget->Key), "Add metric series", events_.Guard([this, widget] {
+            auto add = IconButton("AddSeries_" + std::to_string(widget->Key), "Add metric series", Symbol::Add, events_.Guard([this, widget] {
                 const auto* metric = DefaultMetric(true);
                 if (!metric) return;
                 core::WidgetMetric line;
@@ -365,49 +350,52 @@ namespace pmon::ui::views
             add.HorizontalAlignment(HorizontalAlignment::Left);
             add.IsEnabled(std::any_of(session_->Introspection().Metrics.begin(), session_->Introspection().Metrics.end(),
                 [](const auto& metric) { return metric.Numeric; }));
-            content.Children().Append(add);
+            actions.Children().InsertAt(0, add);
         }
 
-        Expander details;
-        details.Header(box_value(Text(isGraph ? "Graph settings" : "Readout settings")));
-        details.HorizontalAlignment(HorizontalAlignment::Stretch);
-        details.HorizontalContentAlignment(HorizontalAlignment::Stretch);
-        details.IsExpanded(expandedWidgets_.contains(widget->Key));
-        AutomationProperties::SetAutomationId(details, Text("Details_" + std::to_string(widget->Key)));
-        details.Expanding(events_.Guard([this, widget](Expander const& details, auto const&) {
-            expandedWidgets_.insert(widget->Key);
-            if (!details.Content()) details.Content(BuildDetails(widget));
-        }));
-        details.Collapsed(events_.Guard([this, widget](auto const&, auto const&) { expandedWidgets_.erase(widget->Key); }));
-        if (details.IsExpanded()) details.Content(BuildDetails(widget));
-        content.Children().Append(details);
+        Grid rows;
+        rows.ColumnSpacing(8.0);
+        rows.RowSpacing(10.0);
+        auto metricColumn = StarColumn();
+        metricColumn.Width(GridLength{ 2.0, GridUnitType::Star });
+        rows.ColumnDefinitions().Append(metricColumn);
+        rows.ColumnDefinitions().Append(StarColumn());
+        rows.ColumnDefinitions().Append(StarColumn());
+        if (isGraph) {
+            rows.ColumnDefinitions().Append(StarColumn());
+            rows.ColumnDefinitions().Append(AutoColumn());
+        }
+        rows.ColumnDefinitions().Append(AutoColumn());
+        for (int index = 0; index < (int)widget->Metrics.size(); ++index) {
+            BuildSeries(rows, widget, index, typeFields, actions);
+        }
+        content.Children().Append(rows);
         card.Child(content);
     }
 
-    UIElement LoadoutView::BuildSeries(const std::shared_ptr<core::Widget>& widget, int lineKey, int lineIndex)
+    void LoadoutView::BuildSeries(const Grid& rows, const std::shared_ptr<core::Widget>& widget, int lineIndex,
+        const std::vector<UIElement>& types, const UIElement& actions)
     {
-        auto* line = FindLine(widget, lineKey);
-        if (!line) return TextBlock{};
-        StackPanel content;
-        content.Spacing(10.0);
+        const auto* line = &widget->Metrics[(size_t)lineIndex];
+        const auto lineKey = line->Key;
         const auto id = std::to_string(widget->Key) + "_" + std::to_string(lineKey);
         const auto* current = FindMetric(line->Metric.MetricId);
-        if (widget->Metrics.size() > 1) {
-            Grid heading;
-            heading.ColumnDefinitions().Append(StarColumn());
-            heading.ColumnDefinitions().Append(AutoColumn());
-            TextBlock headingText;
-            headingText.Text(pmon::ui::localization::Format("Series {0}", { std::to_string(lineIndex + 1) }));
-            headingText.FontWeight(Microsoft::UI::Text::FontWeights::SemiBold());
-            headingText.VerticalAlignment(VerticalAlignment::Center);
-            heading.Children().Append(headingText);
-            auto remove = IconButton("RemoveSeries_" + id,
-                to_string(pmon::ui::localization::Format("Remove series {0}", { std::to_string(lineIndex + 1) })), Symbol::Remove,
-                events_.Guard([this, widget, lineKey] { RemoveSeries(widget, lineKey); }));
-            Grid::SetColumn(remove, 1);
-            heading.Children().Append(remove);
-            content.Children().Append(heading);
-        }
+        const int row = (int)rows.RowDefinitions().Size();
+        rows.RowDefinitions().Append(AutoRow());
+        const auto place = [&](const UIElement& item, int column, int span = 1) {
+            auto element = item.as<FrameworkElement>();
+            Grid::SetRow(element, row);
+            Grid::SetColumn(element, column);
+            Grid::SetColumnSpan(element, span);
+            element.VerticalAlignment(VerticalAlignment::Bottom);
+            rows.Children().Append(element);
+        };
+        const auto below = [&](const FrameworkElement& item) {
+            Grid::SetRow(item, (int)rows.RowDefinitions().Size());
+            rows.RowDefinitions().Append(AutoRow());
+            Grid::SetColumnSpan(item, (int)rows.ColumnDefinitions().Size());
+            rows.Children().Append(item);
+        };
 
         struct Suggestions
         {
@@ -524,6 +512,61 @@ namespace pmon::ui::views
             fields.push_back(Field("Statistic", unavailable));
         }
 
+        place(fields[0], 0);
+        place(fields[1], 1);
+        const bool graph = widget->GetWidgetType() == core::WidgetType::Graph;
+        if (lineIndex == 0) {
+            place(types.front(), 2);
+            if (graph) place(types.back(), 3);
+        }
+        else {
+            place(Field("Right axis", FormControls::Toggle("RightAxis_" + id, "Use right axis",
+                line->AxisAffinity == core::AxisAffinity::Right, events_.Guard([this, widget, lineKey](bool value) {
+                    if (auto* refreshed = FindLine(widget, lineKey)) {
+                        refreshed->AxisAffinity = value ? core::AxisAffinity::Right : core::AxisAffinity::Left;
+                        NotifyChanged();
+                    }
+                }))), 2, 2);
+        }
+        if (graph) {
+            StackPanel colors;
+            colors.Spacing(3.0);
+            colors.Children().Append(Color("LineColor_" + id, "Line color", line->LineColor,
+                [this, widget, lineKey](core::RgbaColor value) {
+                    if (auto* refreshed = FindLine(widget, lineKey)) refreshed->LineColor = value;
+                }, true));
+            colors.Children().Append(Color("FillColor_" + id, "Fill color", line->FillColor,
+                [this, widget, lineKey](core::RgbaColor value) {
+                    if (auto* refreshed = FindLine(widget, lineKey)) refreshed->FillColor = value;
+                }, true));
+            place(colors, 4);
+        }
+        if (lineIndex == 0) {
+            place(actions, graph ? 5 : 3);
+        }
+        else {
+            auto remove = IconButton("RemoveSeries_" + id,
+                to_string(pmon::ui::localization::Format("Remove series {0}", { std::to_string(lineIndex + 1) })), Symbol::Remove,
+                events_.Guard([this, widget, lineKey] { RemoveSeries(widget, lineKey); }));
+            remove.HorizontalAlignment(HorizontalAlignment::Left);
+            place(remove, 5);
+        }
+        if (!graph) {
+            auto options = MetricOptions(widget, lineKey);
+            if (!options.empty()) below(Fields(options, 3));
+        }
+        if (current && !core::MetricResolver::IsAvailable(*current, line->Metric, session_->Introspection(), session_->Preferences())) {
+            below(FormControls::Description(core::MetricResolver::AvailabilityReason(*current, line->Metric,
+                session_->Introspection(), session_->Preferences()).value_or("This metric is unavailable.")));
+        }
+    }
+
+    std::vector<UIElement> LoadoutView::MetricOptions(const std::shared_ptr<core::Widget>& widget, int lineKey)
+    {
+        std::vector<UIElement> fields;
+        const auto* line = FindLine(widget, lineKey);
+        const auto* current = FindMetric(line->Metric.MetricId);
+        const auto id = std::to_string(widget->Key) + "_" + std::to_string(lineKey);
         if (current) {
             const auto effectiveId = core::MetricResolver::ResolveDeviceId(*current, line->Metric,
                 session_->Introspection(), session_->Preferences());
@@ -556,6 +599,7 @@ namespace pmon::ui::views
                         refreshed->Metric.DeviceId = devices[(size_t)selected];
                         core::MetricResolver::Normalize(*currentMetric, refreshed->Metric, session_->Introspection(), session_->Preferences());
                         NotifyChanged();
+                        if (widget->GetWidgetType() == core::WidgetType::Graph) OpenSettings(widget);
                         BuildWidget(widget);
                     }))));
             }
@@ -570,42 +614,20 @@ namespace pmon::ui::views
                     }))));
             }
         }
-        content.Children().Append(Fields(fields, 3));
-        if (current && !core::MetricResolver::IsAvailable(*current, line->Metric, session_->Introspection(), session_->Preferences())) {
-            content.Children().Append(FormControls::Description(core::MetricResolver::AvailabilityReason(*current, line->Metric,
-                session_->Introspection(), session_->Preferences()).value_or("This metric is unavailable.")));
+        return fields;
+    }
+
+    void LoadoutView::OpenSettings(const std::shared_ptr<core::Widget>& widget)
+    {
+        const auto name = Text(widget->GetWidgetType() == core::WidgetType::Graph ? "Detailed Graph Configuration" : "Detailed Readout Configuration");
+        showSettings_(widget->Key, name, BuildDetails(widget));
+    }
+
+    void LoadoutView::RestoreWidget(int key)
+    {
+        if (const auto it = cards_.find(key); it != cards_.end()) {
+            list_.ScrollIntoView(it->second.Host);
         }
-        if (const auto graph = std::dynamic_pointer_cast<core::Graph>(widget)) {
-            std::vector<UIElement> appearance;
-            if (graph->GraphType.Name == "Line") {
-                appearance.push_back(Field("Right axis", FormControls::Toggle("RightAxis_" + id, "Use right axis",
-                    line->AxisAffinity == core::AxisAffinity::Right, events_.Guard([this, widget, lineKey](bool value) {
-                        if (auto* refreshed = FindLine(widget, lineKey)) {
-                            refreshed->AxisAffinity = value ? core::AxisAffinity::Right : core::AxisAffinity::Left;
-                            NotifyChanged();
-                        }
-                    }))));
-            }
-            appearance.push_back(Field("Line color", Color("LineColor_" + id, "Line color", line->LineColor,
-                events_.Guard([this, widget, lineKey](core::RgbaColor value) {
-                    if (auto* refreshed = FindLine(widget, lineKey)) refreshed->LineColor = value;
-                    NotifyChanged();
-                }))));
-            appearance.push_back(Field("Fill color", Color("FillColor_" + id, "Fill color", line->FillColor,
-                events_.Guard([this, widget, lineKey](core::RgbaColor value) {
-                    if (auto* refreshed = FindLine(widget, lineKey)) refreshed->FillColor = value;
-                    NotifyChanged();
-                }))));
-            content.Children().Append(Fields(appearance, 3));
-        }
-        auto series = Microsoft::UI::Xaml::Markup::XamlReader::Load(LR"(
-            <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                Background="{ThemeResource LayerFillColorDefaultBrush}" />
-            )").as<Border>();
-        series.Padding(Thickness{ 12.0, 12.0, 12.0, 12.0 });
-        series.CornerRadius(CornerRadius{ 6.0 });
-        series.Child(content);
-        return series;
     }
 
     UIElement LoadoutView::BuildDetails(const std::shared_ptr<core::Widget>& widget)
@@ -613,6 +635,13 @@ namespace pmon::ui::views
         StackPanel panel;
         panel.Spacing(10.0);
         if (const auto graph = std::dynamic_pointer_cast<core::Graph>(widget)) {
+            for (const auto& line : graph->Metrics) {
+                auto fields = MetricOptions(widget, line.Key);
+                if (fields.empty()) continue;
+                const auto* metric = FindMetric(line.Metric.MetricId);
+                panel.Children().Append(FormControls::Heading(MetricLabel(*metric, line.Metric)));
+                panel.Children().Append(Fields(fields, 2));
+            }
             auto& options = graph->GraphType;
             const auto histogram = options.Name == "Histogram";
             panel.Children().Append(FormControls::Heading(histogram ? "Histogram data" : "Graph axes"));
@@ -750,12 +779,12 @@ namespace pmon::ui::views
     }
 
     UIElement LoadoutView::Color(const std::string& id, const std::string& title, const core::RgbaColor& color,
-        std::function<void(core::RgbaColor)> setValue)
+        std::function<void(core::RgbaColor)> setValue, bool previewOnly)
     {
         return FormControls::Color(id, title, ToColor(color), events_.Guard([this, setValue = std::move(setValue)](Windows::UI::Color value) {
             setValue(FromColor(value));
             NotifyChanged();
-        }));
+        }), previewOnly);
     }
 
     void LoadoutView::AddWidget(bool graph)
@@ -802,7 +831,6 @@ namespace pmon::ui::views
         if (it == cards_.end()) return;
         const auto index = it->second.Index;
         cards_.erase(it);
-        expandedWidgets_.erase(key);
         session_->Widgets()[index] = replacement;
         list_.Items().SetAt(index, CreateCard(replacement->Key, index));
         NotifyChanged();
@@ -851,7 +879,6 @@ namespace pmon::ui::views
         auto& widgets = session_->Widgets();
         const auto position = std::find(widgets.begin(), widgets.end(), widget);
         if (position == widgets.end()) return;
-        expandedWidgets_.erase(widget->Key);
         const auto index = (uint32_t)(position - widgets.begin());
         widgets.erase(position);
         cards_.erase(widget->Key);
@@ -866,7 +893,7 @@ namespace pmon::ui::views
         if (!widget) return;
         const auto position = std::find_if(widget->Metrics.begin(), widget->Metrics.end(),
             [lineKey](const auto& line) { return line.Key == lineKey; });
-        if (position == widget->Metrics.end()) return;
+        if (position == widget->Metrics.end() || position == widget->Metrics.begin()) return;
         widget->Metrics.erase(position);
         NotifyChanged();
         BuildWidget(widget);

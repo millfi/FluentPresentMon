@@ -575,6 +575,10 @@ namespace pmon::ui::core
             }), file.Widgets.end());
             Widget::NormalizeKeys(file.Widgets);
             for (const auto& widget : file.Widgets) {
+                auto& first = widget->Metrics.front();
+                if (widget->GetWidgetType() == WidgetType::Graph && first.AxisAffinity == AxisAffinity::Right) {
+                    first.AxisAffinity = AxisAffinity::Left;
+                }
                 for (auto& line : widget->Metrics) {
                     const auto metric = std::find_if(intro.Metrics.begin(), intro.Metrics.end(), [&line](const Metric& candidate) {
                         return candidate.Id == line.Metric.MetricId;

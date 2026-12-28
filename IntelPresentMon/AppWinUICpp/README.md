@@ -59,6 +59,12 @@ installed via MSIX, falling back to `%LOCALAPPDATA%\FluentPresentMon`), the
 installation's `Blocklists` subdirectory, or the installation root, in that
 order. `--p2c-files-working` skips the application data directories.
 
+## Widget settings
+
+In Loadout, select the gear to open **Detailed Graph Configuration** or
+**Detailed Readout Configuration**. Changes are saved automatically.
+Select **Loadout Configuration** in the breadcrumb bar to return to the widget in the list.
+
 ## Automatic targeting
 
 While enabled, automatic targeting selects the application with the largest sum

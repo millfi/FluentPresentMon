@@ -34,7 +34,7 @@ namespace pmon::ui::views::FormControls
         std::function<void(int)> changed);
     winrt::Microsoft::UI::Xaml::Controls::Button Color(const std::string& id,
         const std::string& name, winrt::Windows::UI::Color value,
-        std::function<void(winrt::Windows::UI::Color)> changed);
+        std::function<void(winrt::Windows::UI::Color)> changed, bool previewOnly = false);
     winrt::Microsoft::UI::Xaml::Controls::Button ActionButton(const std::string& id,
         const std::string& text, std::function<void()> action);
     winrt::Microsoft::UI::Xaml::Controls::Button AsyncButton(const std::string& id,

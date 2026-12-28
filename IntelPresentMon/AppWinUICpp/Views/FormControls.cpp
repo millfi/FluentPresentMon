@@ -295,12 +295,12 @@ namespace pmon::ui::views::FormControls
     }
 
     Button Color(const std::string& id, const std::string& name, Windows::UI::Color value,
-        std::function<void(Windows::UI::Color)> changed)
+        std::function<void(Windows::UI::Color)> changed, bool previewOnly)
     {
         auto swatch = Border{};
-        swatch.Width(24.0);
-        swatch.Height(24.0);
-        swatch.CornerRadius(CornerRadius{ 4.0 });
+        swatch.Width(previewOnly ? 44.0 : 24.0);
+        swatch.Height(previewOnly ? 20.0 : 24.0);
+        swatch.CornerRadius(previewOnly ? CornerRadius{ 4.0, 4.0, 4.0, 4.0 } : CornerRadius{ 4.0 });
         auto brush = SolidColorBrush{ value };
         swatch.Background(brush);
         auto label = TextBlock{};
@@ -310,8 +310,13 @@ namespace pmon::ui::views::FormControls
         content.Orientation(Orientation::Horizontal);
         content.Spacing(10.0);
         content.Children().Append(swatch);
-        content.Children().Append(label);
+        if (!previewOnly) content.Children().Append(label);
         auto button = Button{};
+        if (previewOnly) {
+            button.MinHeight(0.0);
+            button.Padding(Thickness{ 2.0, 2.0, 2.0, 2.0 });
+            button.CornerRadius(CornerRadius{ 7.0, 7.0, 7.0, 7.0 });
+        }
         button.Content(content);
         button.HorizontalAlignment(HorizontalAlignment::Left);
         Identify(button, id, name);

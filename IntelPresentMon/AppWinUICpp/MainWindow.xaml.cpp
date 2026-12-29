@@ -214,6 +214,11 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
         throw hresult_error(E_FAIL, L"Expected the English UI font at startup.");
     }
     ChangeLanguage("ja-JP");
+    auto const rawIdProbe = pmon::ui::views::FormControls::Text("Autoscale", "Graph axis font", "Style", [](std::string const&) {});
+    if (AutomationProperties::GetAutomationId(rawIdProbe) != L"Autoscale" || rawIdProbe.Text() != L"Style"
+        || AutomationProperties::GetName(rawIdProbe) == L"Graph axis font") {
+        throw hresult_error(E_FAIL, L"FormControls must preserve raw AutomationId and TextBox values while localizing names.");
+    }
     co_await waitFor(L"ToggleCapture");
     if (PageTitle().FontSize() != titleSize || PageTitle().FontWeight().Weight != titleWeight) {
         throw hresult_error(E_FAIL, L"Language change altered title typography.");
@@ -272,6 +277,17 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
         throw hresult_error(E_FAIL, L"Advanced overlay settings control has the wrong type.");
     }
     advancedOverlay.IsExpanded(true);
+    auto graphFont = (co_await waitFor(L"GraphFontName")).try_as<TextBox>();
+    if (!graphFont || graphFont.Text() != L"Style") {
+        throw hresult_error(E_FAIL, L"Graph font input localized a raw preference value.");
+    }
+    graphFont.StartBringIntoView();
+    co_await resume_after(std::chrono::milliseconds(50));
+    co_await pmon::ui::ResumeForeground{dispatcher};
+    if (!graphFont.Focus(FocusState::Keyboard)) {
+        throw hresult_error(E_FAIL, L"Graph font editor could not take focus.");
+    }
+    graphFont.Text(L"Overlay");
     auto graphAxisSize = (co_await waitFor(L"GraphAxisSize")).try_as<NumberBox>();
     if (!graphAxisSize) {
         throw hresult_error(E_FAIL, L"Graph axis size control has the wrong type.");
@@ -295,6 +311,9 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
     };
     auto input = findInput(findInput, timeRange);
     if (!input || !input.Focus(FocusState::Keyboard)) throw hresult_error(E_FAIL, L"Time scale editor could not take focus.");
+    if (graphFont.Text() != L"Overlay" || session_->Preferences().GraphFont.Name != "Overlay") {
+        throw hresult_error(E_FAIL, L"Graph font LostFocus localized or corrupted a raw font name.");
+    }
     input.Text(L"2.5");
     if (timeRange.Value() != 10.0) throw hresult_error(E_FAIL, L"Regression test must start with uncommitted text.");
     co_await navigate(L"Data", Local("Data processing"));
@@ -306,6 +325,11 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
     auto pollRate = (co_await waitFor(L"MetricPollRate")).try_as<NumberBox>();
     if (!pollRate) {
         throw hresult_error(E_FAIL, L"Metric poll-rate control has the wrong type.");
+    }
+    auto defaultAdapter = (co_await waitFor(L"DefaultAdapter")).try_as<ComboBox>();
+    if (!defaultAdapter || defaultAdapter.Items().Size() != 1
+        || unbox_value<hstring>(defaultAdapter.Items().GetAt(0)) != L"Custom") {
+        throw hresult_error(E_FAIL, L"Default adapter selector localized a raw hardware adapter name.");
     }
     auto const changedRate = session_->Preferences().MetricPollRate == 40.0 ? 41.0 : 40.0;
     pollRate.Value(changedRate);
@@ -321,6 +345,13 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
     }
     co_await navigate(L"Other", Local("Other"));
     co_await navigate(L"About", Local("About"));
+    auto serviceBuild = (co_await waitFor(L"AboutServicebuild")).try_as<TextBlock>();
+    auto const serviceBuildName = serviceBuild ? AutomationProperties::GetName(serviceBuild) : hstring{};
+    if (!serviceBuild || serviceBuild.Text() != L"Overlay"
+        || serviceBuildName == L"Service build: Overlay"
+        || !std::wstring_view{ serviceBuildName }.ends_with(L": Overlay")) {
+        throw hresult_error(E_FAIL, L"About view localized a raw value or failed to localize its label.");
+    }
     auto const expectedTitlePos = PageTitle().TransformToVisual(Root()).TransformPoint({ 0.f, 0.f });
     co_await navigate(L"Loadout", Local("Loadout Configuration"));
     auto findBreadcrumbText = [this](hstring const& label) {
@@ -468,6 +499,7 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
     };
     auto persistedPreferences = pmon::ui::core::PreferenceDocument::Parse(read(preferencesPath), session_->Introspection());
     if (persistedPreferences.Preferences.GraphFont.AxisSize != changedAxisSize
+        || persistedPreferences.Preferences.GraphFont.Name != "Overlay"
         || persistedPreferences.Preferences.MetricPollRate != changedRate
         || persistedPreferences.Preferences.TimeRange != 2.5) {
         throw hresult_error(E_FAIL, L"Autosaved preferences do not contain shell control edits.");

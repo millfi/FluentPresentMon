@@ -220,7 +220,7 @@ namespace pmon::ui::tests
                 writer.UInt64(1);
                 writer.UInt32(1);
                 writer.String("Intel");
-                writer.String("Mock graphics adapter");
+                writer.String("Custom");
                 writer.UInt32(65536);
                 writer.UInt32(1);
 
@@ -238,7 +238,7 @@ namespace pmon::ui::tests
                         request.Payload.RequireEnd();
                         Reply(request.Header, [](CerealWriter& writer) {
                             writer.UInt32(GetCurrentProcessId());
-                            writer.String("native-shell-smoke");
+                            writer.String("Overlay");
                             writer.String("native-shell-smoke");
                             writer.String("native-shell-smoke");
                             writer.String("native-shell-smoke");
@@ -320,6 +320,7 @@ namespace pmon::ui::tests
         if (seedPreferences) {
             auto preferences = store.LoadPreferences({});
             preferences.Preferences.SelectedPreset = core::Preset::Custom;
+            preferences.Preferences.GraphFont.Name = "Style";
             preferences.HotkeyBindings.at("ToggleEtlLogging").Combination = legacyShortcut;
             store.SavePreferences(preferences);
         }

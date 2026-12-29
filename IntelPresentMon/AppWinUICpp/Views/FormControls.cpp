@@ -130,7 +130,7 @@ namespace pmon::ui::views::FormControls
         auto label = TextBlock{};
         label.Text(H(title));
         label.TextWrapping(TextWrapping::Wrap);
-        if (auto style = Application::Current().Resources().TryLookup(box_value(H("BodyStrongTextBlockStyle"))).try_as<Style>())
+        if (auto style = Application::Current().Resources().TryLookup(box_value(L"BodyStrongTextBlockStyle")).try_as<Style>())
         {
             label.Style(style);
         }
@@ -179,7 +179,7 @@ namespace pmon::ui::views::FormControls
         heading.Text(H(title));
         heading.Margin(Thickness{ 0.0, 12.0, 0.0, 2.0 });
         heading.TextWrapping(TextWrapping::Wrap);
-        if (auto style = Application::Current().Resources().TryLookup(box_value(H("SubtitleTextBlockStyle"))).try_as<Style>())
+        if (auto style = Application::Current().Resources().TryLookup(box_value(L"SubtitleTextBlockStyle")).try_as<Style>())
         {
             heading.Style(style);
         }
@@ -257,7 +257,7 @@ namespace pmon::ui::views::FormControls
         std::function<void(const std::string&)> changed, bool multiline)
     {
         auto text = TextBox{};
-        text.Text(H(value));
+        text.Text(to_hstring(value));
         text.AcceptsReturn(multiline);
         text.TextWrapping(multiline ? TextWrapping::Wrap : TextWrapping::NoWrap);
         text.HorizontalAlignment(HorizontalAlignment::Stretch);
@@ -274,13 +274,13 @@ namespace pmon::ui::views::FormControls
     }
 
     ComboBox Choice(const std::string& id, const std::string& name, const std::vector<std::string>& options,
-        int selectedIndex, std::function<void(int)> changed)
+        int selectedIndex, std::function<void(int)> changed, bool localizeOptions)
     {
         auto combo = ComboBox{};
         combo.HorizontalAlignment(HorizontalAlignment::Stretch);
         combo.PlaceholderText(H(options.empty() ? "None available" : "Select an option"));
         combo.IsEnabled(!options.empty());
-        for (const auto& option : options) combo.Items().Append(box_value(H(option)));
+        for (const auto& option : options) combo.Items().Append(box_value(localizeOptions ? H(option) : to_hstring(option)));
         combo.SelectedIndex(selectedIndex >= 0 && selectedIndex < (int)options.size() ? selectedIndex : -1);
         Identify(combo, id, name);
         auto weak = make_weak(combo);
@@ -304,7 +304,7 @@ namespace pmon::ui::views::FormControls
         auto brush = SolidColorBrush{ value };
         swatch.Background(brush);
         auto label = TextBlock{};
-        label.Text(H(Hex(value)));
+        label.Text(to_hstring(Hex(value)));
         label.VerticalAlignment(VerticalAlignment::Center);
         auto content = StackPanel{};
         content.Orientation(Orientation::Horizontal);
@@ -340,7 +340,7 @@ namespace pmon::ui::views::FormControls
                 const auto hex = Hex(color);
                 diagnostics::Record("color.change", {{"control", id}, {"value", hex}});
                 brush.Color(color);
-                label.Text(H(hex));
+                label.Text(to_hstring(hex));
                 changed(color);
             });
             flyout.Content(picker);
@@ -380,7 +380,7 @@ namespace pmon::ui::views::FormControls
 
     void Identify(const DependencyObject& element, const std::string& id, const std::string& name)
     {
-        AutomationProperties::SetAutomationId(element, H(id));
+        AutomationProperties::SetAutomationId(element, to_hstring(id));
         AutomationProperties::SetName(element, H(name));
     }
 }

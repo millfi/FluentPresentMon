@@ -78,7 +78,7 @@ namespace pmon::ui::views
             button.Content(SymbolIcon{ icon });
             button.IsEnabled(enabled);
             button.Padding(Thickness{ 8.0, 8.0, 8.0, 8.0 });
-            AutomationProperties::SetAutomationId(button, Text(id));
+            AutomationProperties::SetAutomationId(button, to_hstring(id));
             AutomationProperties::SetName(button, Text(name));
             ToolTipService::SetToolTip(button, box_value(Text(name)));
             button.Click([action](auto const&, auto const&) { action(); });
@@ -95,7 +95,7 @@ namespace pmon::ui::views
             button.Content(icon);
             button.IsEnabled(enabled);
             button.Padding(Thickness{ 8.0, 8.0, 8.0, 8.0 });
-            AutomationProperties::SetAutomationId(button, Text(id));
+            AutomationProperties::SetAutomationId(button, to_hstring(id));
             AutomationProperties::SetName(button, Text(name));
             ToolTipService::SetToolTip(button, box_value(Text(name)));
             button.Click([action](auto const&, auto const&) { action(); });
@@ -422,7 +422,7 @@ namespace pmon::ui::views
         metricBox.PlaceholderText(Text("Find a metric"));
         metricBox.QueryIcon(SymbolIcon{ Symbol::Find });
         metricBox.HorizontalAlignment(HorizontalAlignment::Stretch);
-        AutomationProperties::SetAutomationId(metricBox, Text("Metric_" + id));
+        AutomationProperties::SetAutomationId(metricBox, to_hstring("Metric_" + id));
         AutomationProperties::SetName(metricBox,
             pmon::ui::localization::Format("Metric for series {0}", { std::to_string(lineIndex + 1) }));
         ToolTipService::SetToolTip(metricBox, box_value(Text(current ? current->Description : "Choose a metric reported by PresentMon.")));
@@ -460,7 +460,7 @@ namespace pmon::ui::views
             if (it != labels.end()) box.Text(Text((*choices[(size_t)(it - labels.begin())]).Name));
         }));
         metricBox.QuerySubmitted(events_.Guard([this, widget, lineKey, suggestions,
-            currentName = current ? current->Name : to_string(unknownMetric)](
+            currentDisplay = current ? Text(current->Name) : unknownMetric](
             auto const& box, AutoSuggestBoxQuerySubmittedEventArgs const& args) {
             const auto& options = suggestions();
             const auto& choices = options.Choices;
@@ -478,7 +478,7 @@ namespace pmon::ui::views
                 if (it != choices.end()) selected = (size_t)(it - choices.begin());
             }
             if (selected) SelectMetric(widget, lineKey, *choices[*selected]);
-            else box.Text(Text(currentName));
+            else box.Text(currentDisplay);
             box.IsSuggestionListOpen(false);
         }));
 

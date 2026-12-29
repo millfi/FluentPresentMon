@@ -14,6 +14,7 @@
 
 using namespace winrt;
 using namespace Microsoft::UI::Xaml;
+using namespace Microsoft::UI::Xaml::Automation;
 using namespace Microsoft::UI::Xaml::Controls;
 using namespace Windows::Foundation;
 using namespace Windows::UI;
@@ -101,7 +102,7 @@ namespace pmon::ui::views
         else if (section == "Logging") BuildLogging();
         else if (section == "Other") BuildOther();
         else if (section == "About") BuildAbout(appInfo);
-        else throw hresult_invalid_argument(H("Unknown settings section: " + section));
+        else throw hresult_invalid_argument(to_hstring("Unknown settings section: " + section));
     }
 
     UIElement SettingsView::Element() const
@@ -171,7 +172,7 @@ namespace pmon::ui::views
         auto fontWeak = make_weak(font);
         font.LostFocus(events_.Guard([this, fontWeak](const IInspectable&, const RoutedEventArgs&)
         {
-            if (auto control = fontWeak.get()) control.Text(H(preferences_.GraphFont.Name));
+            if (auto control = fontWeak.get()) control.Text(to_hstring(preferences_.GraphFont.Name));
         }));
         advanced.Children().Append(FormControls::Row("Graph axis font", "Font family for graph axis labels. A font name is required.", font));
         AddNumber(advanced, "GraphAxisSize", "Graph axis text size", "Size of graph axis labels, in pixels.",
@@ -193,7 +194,7 @@ namespace pmon::ui::views
         position.RowDefinitions().Append(RowDefinition{});
         position.RowDefinitions().Append(RowDefinition{});
         const std::vector<std::string> labels{ "Top left", "Top right", "Bottom left", "Bottom right" };
-        auto group = H("OverlayPosition" + std::to_string(GetTickCount64()));
+        auto group = to_hstring("OverlayPosition" + std::to_string(GetTickCount64()));
         for (int index = 0; index < (int)labels.size(); ++index)
         {
             auto option = RadioButton{};
@@ -254,7 +255,8 @@ namespace pmon::ui::views
             if (adapter.Id == preferences_.AdapterId) selected = index;
         }
         auto adapterChoice = FormControls::Choice("DefaultAdapter", "Default graphics adapter", adapterNames, selected,
-            events_.Guard([this](int index) { Update([this, index] { preferences_.AdapterId = introspection_.Adapters[(size_t)index].Id; }); }));
+            events_.Guard([this](int index) { Update([this, index] { preferences_.AdapterId = introspection_.Adapters[(size_t)index].Id; }); }),
+            false);
         layout_.Children().Append(FormControls::Row("Default adapter", adapterNames.empty()
             ? "No graphics adapters are currently available. Connect to the PresentMon service to enumerate devices."
             : "GPU used for new loadout rows, frame queries, and metrics that follow the global adapter.", adapterChoice));
@@ -349,7 +351,8 @@ namespace pmon::ui::views
         runtime.Text(H("WinUI 3 / Windows App SDK"));
         runtime.IsTextSelectionEnabled(true);
         runtime.TextWrapping(TextWrapping::Wrap);
-        FormControls::Identify(runtime, "AboutInterface", "Interface: WinUI 3 / Windows App SDK");
+        AutomationProperties::SetAutomationId(runtime, L"AboutInterface");
+        AutomationProperties::SetName(runtime, H("Interface") + hstring(L": ") + runtime.Text());
         layout_.Children().Append(FormControls::Row("Interface", "Native Windows controls with keyboard and screen reader support.", runtime));
         std::map<std::string, AppInfo> entries;
         for (const auto& entry : appInfo) entries[AboutGroup(entry.first)].push_back(entry);
@@ -361,10 +364,11 @@ namespace pmon::ui::views
             for (const auto& entry : found->second)
             {
                 auto value = TextBlock{};
-                value.Text(H(entry.second.empty() ? "Not available" : entry.second));
+                value.Text(entry.second.empty() ? H("Not available") : to_hstring(entry.second));
                 value.IsTextSelectionEnabled(true);
                 value.TextWrapping(TextWrapping::Wrap);
-                FormControls::Identify(value, "About" + NormalizeKey(entry.first), entry.first + ": " + to_string(value.Text()));
+                AutomationProperties::SetAutomationId(value, to_hstring("About" + NormalizeKey(entry.first)));
+                AutomationProperties::SetName(value, H(entry.first) + hstring(L": ") + value.Text());
                 layout_.Children().Append(FormControls::Row(entry.first, "", value));
             }
         }

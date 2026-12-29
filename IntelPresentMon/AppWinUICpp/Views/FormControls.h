@@ -31,7 +31,7 @@ namespace pmon::ui::views::FormControls
         bool multiline = false);
     winrt::Microsoft::UI::Xaml::Controls::ComboBox Choice(const std::string& id,
         const std::string& name, const std::vector<std::string>& options, int selectedIndex,
-        std::function<void(int)> changed);
+        std::function<void(int)> changed, bool localizeOptions = true);
     winrt::Microsoft::UI::Xaml::Controls::Button Color(const std::string& id,
         const std::string& name, winrt::Windows::UI::Color value,
         std::function<void(winrt::Windows::UI::Color)> changed, bool previewOnly = false);

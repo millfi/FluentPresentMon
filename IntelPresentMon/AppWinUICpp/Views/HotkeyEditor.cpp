@@ -118,7 +118,7 @@ namespace pmon::ui::views::HotkeyEditor
 
     IAsyncAction EditAsync(const XamlRoot& root, const core::HotkeyBinding& current, EditedCallback edited)
     {
-        if (!root) throw hresult_invalid_argument(H("root"));
+        if (!root) throw hresult_invalid_argument(L"root");
         auto keySelector = ComboBox{};
         keySelector.Header(box_value(H("Key")));
         keySelector.PlaceholderText(H("Choose a key"));
@@ -151,7 +151,7 @@ namespace pmon::ui::views::HotkeyEditor
         }
 
         auto preview = TextBlock{};
-        preview.Text(H(Format(current)));
+        preview.Text(to_hstring(Format(current)));
         preview.FontSize(20.0);
         preview.TextWrapping(TextWrapping::Wrap);
         FormControls::Identify(preview, "HotkeyEditorPreview", "Shortcut preview");
@@ -227,7 +227,7 @@ namespace pmon::ui::views::HotkeyEditor
         {
             auto const selection = readSelection();
             if (auto dialog = dialogWeak.get(); dialog && !*busy) dialog.IsPrimaryButtonEnabled(selection.has_value());
-            if (auto preview = previewWeak.get()) preview.Text(H(Format(selection)));
+            if (auto preview = previewWeak.get()) preview.Text(to_hstring(Format(selection)));
             if (auto errorBar = errorBarWeak.get()) errorBar.IsOpen(false);
         };
         keySelector.SelectionChanged([updatePreview](const IInspectable&, const SelectionChangedEventArgs&)

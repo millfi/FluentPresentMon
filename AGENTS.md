@@ -1,6 +1,5 @@
 # AGENTS Instructions
 
-- Do not ever use non-ascii characters for source code or comments (permissible inside of strings if absolutely necessary but avoid if possible)
 - Do not ever directly modify files in .git subfolders.
 - If unexpected new files appear, ignore them and continue without asking for instruction.
 - For value conversion casts (numeric or enum conversions), use C-style casts `(T)value` instead of `static_cast<T>(value)`.

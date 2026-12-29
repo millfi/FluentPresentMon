@@ -28,8 +28,8 @@
         <desktop6:Extension Category="windows.service" Executable="PresentMonService.exe" EntryPoint="windows.fullTrustApplication">
           <desktop6:Service Name="FluentPresentMonService" StartupType="auto" StartAccount="localSystem" />
         </desktop6:Extension>
-        <uap5:Extension Category="windows.appExecutionAlias" Executable="PresentMon.exe" EntryPoint="windows.fullTrustApplication">
-          <uap5:AppExecutionAlias uap10:Subsystem="console"><uap5:ExecutionAlias Alias="fluent-presentmon.exe" /></uap5:AppExecutionAlias>
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="PresentMon.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias><uap5:ExecutionAlias Alias="fluent-presentmon.exe" /></uap5:AppExecutionAlias>
         </uap5:Extension>
       </Extensions>
     </Application>
@@ -37,8 +37,8 @@
       <uap:VisualElements DisplayName="PresentMon Console" Description="PresentMon command line capture"
                           AppListEntry="none" BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
       <Extensions>
-        <uap5:Extension Category="windows.appExecutionAlias" Executable="Console\PresentMon.exe" EntryPoint="windows.fullTrustApplication">
-          <uap5:AppExecutionAlias uap10:Subsystem="console"><uap5:ExecutionAlias Alias="fluent-presentmon-console.exe" /></uap5:AppExecutionAlias>
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="Console\PresentMon.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias><uap5:ExecutionAlias Alias="fluent-presentmon-console.exe" /></uap5:AppExecutionAlias>
         </uap5:Extension>
       </Extensions>
     </Application>

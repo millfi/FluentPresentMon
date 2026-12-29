@@ -1,0 +1,14 @@
+IntelPresentMon/PMInstaller/Package.appxmanifest
+  h_4a474869a69419 31-32,40-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b1dea58cc6dab50e516e404e7af3b5e71e6ff6e7",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

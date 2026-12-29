@@ -1,0 +1,26 @@
+IntelPresentMon/AppWinUICpp/Views/FormControls.cpp
+  h_4a474869a69419 133,182,260,277,283,307,343,383
+IntelPresentMon/AppWinUICpp/MainWindow.xaml.cpp
+  h_4a474869a69419 217-221,280-290,314-316,329-333,348-354,502
+IntelPresentMon/AppWinUICpp/Tests/ShellSmokeHost.cpp
+  h_4a474869a69419 223,241,323
+IntelPresentMon/AppWinUICpp/Views/FormControls.h
+  h_4a474869a69419 34
+IntelPresentMon/AppWinUICpp/Views/HotkeyEditor.cpp
+  h_4a474869a69419 121,154,230
+IntelPresentMon/AppWinUICpp/Views/LoadoutView.cpp
+  h_4a474869a69419 81,98,425,463,481
+IntelPresentMon/AppWinUICpp/Views/SettingsView.cpp
+  h_4a474869a69419 17,105,175,197,258-259,354-355,367,370-371
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1238664245ea8a70cae1f5fe74df65624b7d1b8f",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+README.md
+  h_4a474869a69419 162
+README.ja.md
+  h_4a474869a69419 159
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3613be82ca549cd14cebc2726dc4a1eceb7d720f",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

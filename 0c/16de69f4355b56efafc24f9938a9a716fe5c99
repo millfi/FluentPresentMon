@@ -1,0 +1,18 @@
+README-CaptureApplication.ja.md
+  h_4a474869a69419 1-230
+README-ConsoleApplication.ja.md
+  h_4a474869a69419 1-167
+README-Service.ja.md
+  h_4a474869a69419 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0c16de69f4355b56efafc24f9938a9a716fe5c99",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

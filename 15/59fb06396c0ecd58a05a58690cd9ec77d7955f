@@ -1,0 +1,16 @@
+IntelPresentMon/AppWinUICpp/MainWindow.xaml.cpp
+  h_4a474869a69419 372-373,548-549
+IntelPresentMon/AppWinUICpp/MainWindow.xaml
+  h_4a474869a69419 102-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1559fb06396c0ecd58a05a58690cd9ec77d7955f",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

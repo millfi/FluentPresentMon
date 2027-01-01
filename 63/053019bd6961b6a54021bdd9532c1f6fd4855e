@@ -1,0 +1,25 @@
+IntelPresentMon/AppWinUICpp/Views/LoadoutView.cpp
+  h_4a474869a69419 360,362,372-392
+  s_676bfc7e956581::t_4d26dc1ef4af4c 393
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "63053019bd6961b6a54021bdd9532c1f6fd4855e",
+  "prompts": {},
+  "humans": {
+    "h_4a474869a69419": {
+      "author": "millfi <millfi@outlook.jp>"
+    }
+  },
+  "sessions": {
+    "s_676bfc7e956581": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-10f3de6b-673a-42c8-bbaf-2adb94e9351c",
+        "model": "unknown"
+      },
+      "human_author": "millfi <millfi@outlook.jp>"
+    }
+  }
+}

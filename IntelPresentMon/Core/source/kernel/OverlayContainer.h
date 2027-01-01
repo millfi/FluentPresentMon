@@ -43,6 +43,7 @@ namespace p2c::kern
         std::vector<win::EventHookManager::Token> windowSpawnListeners;
         DWORD rootPid = 0;
         DWORD curPid = 0;
+        bool allowChildPromotion = true;
         ::pmon::util::win::com::ProcessSpawnSink::EventQueue spawnQueue;
         std::unique_ptr<::pmon::util::win::com::WbemListener> pChildListener;
 	};

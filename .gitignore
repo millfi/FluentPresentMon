@@ -4,6 +4,7 @@
 # Build results
 /build/
 PresentMon/build/
+*.csv
 
 # Claude Code
 .claude/
@@ -26,7 +27,6 @@ PresentMon/nul
 
 # Visual Studio 2015 cache/options directory
 .vs/
-AGENTS.md
 
 # Visual C++ cache files
 ipch/

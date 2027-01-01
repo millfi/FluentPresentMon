@@ -66,6 +66,7 @@ namespace kproc
             .independentKernelWindow = pref.independentWindow,
             .generateStats = pref.generateStats,
             .highGpuPriority = pref.highGpuPriority,
+            .allowChildProcessPromotion = !pref.enableAutotargetting,
         });
         if (pref.adapterId && *pref.adapterId > 0) {
             pSpec->frameQueryAdapterId = uint32_t(*pref.adapterId);

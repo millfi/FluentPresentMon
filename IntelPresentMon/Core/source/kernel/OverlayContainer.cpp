@@ -1,6 +1,7 @@
 // Copyright (C) 2022 Intel Corporation
 // SPDX-License-Identifier: MIT
 #include "OverlayContainer.h"
+#include "ChildProcessPromotionPolicy.h"
 #include <Core/source/win/ProcessMapBuilder.h>
 #include <CommonUtilities/str/String.h>
 #include "TargetLostException.h"
@@ -19,7 +20,8 @@ namespace p2c::kern
         pmon::PresentMon* pm_, bool headless)
         :
         wbemConn{ wbemConn_ },
-        rootPid{ pSpec_->pid }
+        rootPid{ pSpec_->pid },
+        allowChildPromotion{ pSpec_->allowChildProcessPromotion }
     {
         win::ProcessMapBuilder builder;
         builder.FilterHavingAncestor(rootPid);
@@ -31,7 +33,7 @@ namespace p2c::kern
             const auto filter = [root = rootPid](const auto& e) {
                 return e.second.pid != root && e.second.hWnd != nullptr;
             };
-            if (auto j = std::ranges::find_if(ancestorMap, filter); j != ancestorMap.end())
+            if (auto j = allowChildPromotion ? std::ranges::find_if(ancestorMap, filter) : ancestorMap.end(); j != ancestorMap.end())
             {
                 curPid = j->second.pid;
                 pmlog_verb(v::procwatch)(std::format("overlay container found candidate child process|pid:{} hwn:{:6x}",
@@ -47,7 +49,9 @@ namespace p2c::kern
                 pOverlay = std::make_unique<Overlay>(i->second, std::move(pSpec_), pm_, std::make_unique<MetricPackMapper>(), headless);
             }
             // begin listening for children
-            pChildListener = wbemConn.MakeListener<::pmon::util::win::com::ProcessSpawnSink>(spawnQueue);
+            if (allowChildPromotion) {
+                pChildListener = wbemConn.MakeListener<::pmon::util::win::com::ProcessSpawnSink>(spawnQueue);
+            }
             // listen for window spawn events
             // TODO: possibly add window listeners for all processes in ancestor map
             windowSpawnListeners.push_back(win::EventHookManager::AddHandler(
@@ -146,7 +150,11 @@ namespace p2c::kern
             // if an update occurred, consider retargetting process
             if (upgraded) {
                 // case when we are in root and hit a child spawn window of interest
-                if (pid != rootPid && curPid == rootPid && win::RectToDims(r).GetArea() >= (640 * 480)) {
+                if (ShouldPromoteChildProcess(allowChildPromotion, rootPid, curPid, pid, {
+                    .hasOwner = GetWindow(hWnd, GW_OWNER) != nullptr,
+                    .isVisible = IsWindowVisible(hWnd) != FALSE,
+                    .area = win::RectToDims(r).GetArea(),
+                })) {
                     pmlog_verb(v::procwatch)(std::format("register-win-spawn-upg-root-to-child | hwn: {:5} => {:5}", rootPid, pid));
                     curPid = pid;
                     pOverlay = pOverlay->RetargetPidClone(i->second);
@@ -181,6 +189,9 @@ namespace p2c::kern
     }
     void OverlayContainer::HandleProcessSpawnEvents_()
     {
+        if (!allowChildPromotion) {
+            return;
+        }
         std::optional<DWORD> nextPid;
         while (auto spawnOpt = spawnQueue.Pop()) {
             auto spawnProc = std::move(*spawnOpt);
@@ -235,8 +246,12 @@ namespace p2c::kern
                         // Enumeration only walks top level windows
                         // help prevent hwnd destuction race with getrect status check
                         if (RECT newRect;  GetWindowRect(hWnd, &newRect)) {
-                            // filter out windows with zero size
-                            if (const auto newDims = win::RectToDims(newRect); newDims.GetArea() > 0) {
+                            const auto newDims = win::RectToDims(newRect);
+                            if (IsEligibleChildMainWindow({
+                                .hasOwner = GetWindow(hWnd, GW_OWNER) != nullptr,
+                                .isVisible = IsWindowVisible(hWnd) != FALSE,
+                                .area = newDims.GetArea(),
+                            })) {
                                 // get current hwnd rect w/ status check
                                 if (RECT oldRect;  GetWindowRect(pProc->hWnd, &oldRect)) {
                                     const auto oldDims = win::RectToDims(oldRect);
@@ -260,8 +275,16 @@ namespace p2c::kern
             pmlog_verb(v::procwatch)("Main window selected").pmwatch(itProc->second.hWnd);
             // check if promotion required
             if (itProc->second.hWnd && curPid == rootPid) {
-                pmlog_verb(v::procwatch)(std::format("handle-proc-spawn-sel | pid: {:5}", itProc->second.pid));
-                nextPid = itProc->second.pid;
+                RECT r{};
+                if (GetWindowRect(itProc->second.hWnd, &r) &&
+                    ShouldPromoteChildProcess(allowChildPromotion, rootPid, curPid, itProc->second.pid, {
+                        .hasOwner = GetWindow(itProc->second.hWnd, GW_OWNER) != nullptr,
+                        .isVisible = IsWindowVisible(itProc->second.hWnd) != FALSE,
+                        .area = win::RectToDims(r).GetArea(),
+                    })) {
+                    pmlog_verb(v::procwatch)(std::format("handle-proc-spawn-sel | pid: {:5}", itProc->second.pid));
+                    nextPid = itProc->second.pid;
+                }
             }
         }
         // retarget for promotion if required

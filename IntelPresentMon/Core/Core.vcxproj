@@ -66,6 +66,7 @@
     <ClInclude Include="source\pmon\RawFrameDataMetricList.h" />
     <ClInclude Include="source\pmon\StatisticsTracker.h" />
     <ClInclude Include="source\kernel\KernelHandler.h" />
+    <ClInclude Include="source\kernel\ChildProcessPromotionPolicy.h" />
     <ClInclude Include="source\kernel\OverlayContainer.h" />
     <ClInclude Include="source\kernel\TargetLostException.h" />
     <ClInclude Include="source\kernel\WindowActivateHandler.h" />

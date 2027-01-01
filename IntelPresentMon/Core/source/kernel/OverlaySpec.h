@@ -98,6 +98,7 @@ namespace p2c::kern
         bool independentKernelWindow;
         bool generateStats;
         bool highGpuPriority = true;
+        bool allowChildProcessPromotion = true;
         std::optional<uint32_t> frameQueryAdapterId;
         std::vector<std::shared_ptr<gfx::lay::sty::Stylesheet>> sheets;
     };

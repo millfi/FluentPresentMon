@@ -70,6 +70,7 @@
     <ClInclude Include="source\infra\util\CooldownTimer.h" />
     <ClInclude Include="source\gfx\layout\ReadoutElement.h" />
     <ClInclude Include="source\kernel\WindowActivateHandler.h" />
+    <ClInclude Include="source\kernel\ChildProcessPromotionPolicy.h" />
     <ClInclude Include="source\kernel\OverlayContainer.h" />
     <ClInclude Include="source\kernel\WindowSpawnHandler.h" />
     <ClInclude Include="source\win\KernelWindow.h" />

@@ -357,9 +357,9 @@ namespace pmon::ui::views
         rows.ColumnSpacing(8.0);
         rows.RowSpacing(10.0);
         auto metricColumn = StarColumn();
-        metricColumn.Width(GridLength{ 2.0, GridUnitType::Star });
+        metricColumn.Width(GridLength{ isGraph ? 1.5 : 2.0, GridUnitType::Star });
         rows.ColumnDefinitions().Append(metricColumn);
-        rows.ColumnDefinitions().Append(StarColumn());
+        rows.ColumnDefinitions().Append(isGraph ? AutoColumn() : StarColumn());
         rows.ColumnDefinitions().Append(StarColumn());
         if (isGraph) {
             rows.ColumnDefinitions().Append(StarColumn());
@@ -368,6 +368,28 @@ namespace pmon::ui::views
         rows.ColumnDefinitions().Append(AutoColumn());
         for (int index = 0; index < (int)widget->Metrics.size(); ++index) {
             BuildSeries(rows, widget, index, typeFields, actions);
+        }
+        if (isGraph && !widget->Metrics.empty()) {
+            // Keep the series columns aligned and give the selectors room on narrow cards.
+            rows.SizeChanged([weak = make_weak(actions)](const IInspectable& sender, const SizeChangedEventArgs& args) {
+                auto buttons = weak.get();
+                if (!buttons) return;
+                auto grid = sender.as<Grid>();
+                const bool compact = args.NewSize().Width < 760.0;
+                if (compact == (Grid::GetColumn(buttons) == 0)) return;
+                auto definitions = grid.RowDefinitions();
+                if (compact) {
+                    Grid::SetRow(buttons, (int)definitions.Size());
+                    definitions.Append(AutoRow());
+                }
+                else {
+                    Grid::SetRow(buttons, 0);
+                    definitions.RemoveAtEnd();
+                }
+                Grid::SetColumn(buttons, compact ? 0 : 5);
+                Grid::SetColumnSpan(buttons, compact ? 6 : 1);
+                buttons.HorizontalAlignment(HorizontalAlignment::Right);
+            });
         }
         content.Children().Append(rows);
         card.Child(content);

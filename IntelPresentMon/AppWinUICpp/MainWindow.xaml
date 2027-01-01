@@ -99,7 +99,8 @@
                         </BreadcrumbBar.Resources>
                         <BreadcrumbBar.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding}" Style="{ThemeResource TitleTextBlockStyle}" />
+                                <TextBlock Text="{Binding}" Style="{ThemeResource TitleTextBlockStyle}"
+                                           FontFamily="{ThemeResource ContentControlThemeFontFamily}" />
                             </DataTemplate>
                         </BreadcrumbBar.ItemTemplate>
                     </BreadcrumbBar>

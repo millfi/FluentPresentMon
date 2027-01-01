@@ -369,7 +369,8 @@ IAsyncAction MainWindow::RunShellSmokeAsync()
         return text;
     };
     auto checkBreadcrumbTitle = [&](TextBlock const& text) {
-        if (text.FontSize() != titleSize || text.FontWeight().Weight != titleWeight) {
+        if (text.FontFamily().Source() != PageTitle().FontFamily().Source() ||
+            text.FontSize() != titleSize || text.FontWeight().Weight != titleWeight) {
             throw hresult_error(E_FAIL, L"Breadcrumb typography does not match PageTitle.");
         }
         auto const pos = text.TransformToVisual(Root()).TransformPoint({ 0.f, 0.f });
@@ -544,6 +545,8 @@ void MainWindow::Initialize(pmon::ui::services::StartupOptions const& options)
         pmon::ui::views::FormControls::CommitPendingNumbers(ContentHost());
         ContentHost().Children().Clear();
         while (breadcrumbItems_.Size() > 1) breadcrumbItems_.RemoveAtEnd();
+        WidgetBreadcrumb().UpdateLayout();
+        ApplyHeaderFont(WidgetBreadcrumb());
         ContentHost().Children().Append(loadoutView_->Element());
         loadoutView_->RestoreWidget(settingsWidgetKey_);
         SlideLoadoutPage(ContentHost(), true);
